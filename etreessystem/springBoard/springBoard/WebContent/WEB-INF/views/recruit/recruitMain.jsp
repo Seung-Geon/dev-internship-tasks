@@ -14,7 +14,7 @@
 
 <script type="text/javascript">
 
-	var submit;	// ì œì¶œ ì—¬ë¶€
+	var submit;	// Á¦Ãâ ¿©ºÎ
 	
 	var recruitVo = {
 			seq:		"",
@@ -31,7 +31,7 @@
 			_original:	{}
 	};
 	
-	// modelì—ì„œ ê³„ì‚°ë˜ì„œ ì˜¤ëŠ” ê°’ì´ë¯€ë¡œ ìŠ¤ëƒ…ìƒ· ë¶ˆí•„ìš”
+	// model¿¡¼­ °è»êµÇ¼­ ¿À´Â °ªÀÌ¹Ç·Î ½º³À¼¦ ºÒÇÊ¿ä
 	var recruitSummary = {
 			totalEducationPeriod: "",
 			totalCareerPeriod: "",
@@ -106,13 +106,13 @@
 	}
 	
 	function withPreservedState(mutate) {
-		syncListFromTable();	// í˜„ì¬ ì…ë ¥ê°’ ë³´ì¡´
+		syncListFromTable();	// ÇöÀç ÀÔ·Â°ª º¸Á¸
 		mutate();
-		updatePage();			// ì¬ë Œë”
+		updatePage();			// Àç·»´õ
 	}
 	
 	function updatePage() {
-		// ì¸ì ì‚¬í•­ ì˜ì—­
+		// ÀÎÀû»çÇ× ¿µ¿ª
 		$j("#name").val(recruitVo.name);
 		$j("#name").prop("readonly", true);
 		
@@ -127,7 +127,7 @@
 		$j("#workType").val(recruitVo.workType);
 		submit = recruitVo.submit;
 		
-		// ìš”ì•½ ì˜ì—­
+		// ¿ä¾à ¿µ¿ª
 		if(!isBlankValue(submit)) {
 			$j("#educationSummary").text(recruitSummary.totalEducationPeriod);
 			$j("#careerSummary").text(recruitSummary.totalCareerPeriod);
@@ -138,15 +138,15 @@
 			$j("#recruitSummary").show();
 		}
 		
-		// í•™ë ¥ ì˜ì—­
-		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		// ÇĞ·Â ¿µ¿ª
+		// ¾Æ¹«°Íµµ ¾øÀ¸¸é ºóÅ×ÀÌºí Ãß°¡ÇØÁÖ±â
 		
 		var hasActiveEducation = educationList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
 		if (!hasActiveEducation) {
 			educationList.push(newEducation());
 		} 
 
-		// ì¼ë‹¨ í…Œì´ë¸”ì„ ë‚ ë¦¬ê³  ì‹œì‘í• ê¹Œ?
+		// ÀÏ´Ü Å×ÀÌºíÀ» ³¯¸®°í ½ÃÀÛÇÒ±î?
 		var educationBoxes = $j("#educationList tr:gt(0)");
 	    if (educationBoxes.length > 0) {
 			educationBoxes.remove();
@@ -156,7 +156,7 @@
 		{
 			var item = educationList[i];
 			
-			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			// »èÁ¦µÈ ÇàÀº ³Ñ¾î°¡±â
 			if (item.status === "D" || item.status === "X") {
 				continue;
 			}
@@ -172,43 +172,43 @@
 					'</td>' +
 					'<td align="center">' +
 						'<select id="eduDivision_' +rowNum + '" name="eduDivision_' +rowNum + '" data-index=' + i + '>' +
-							'<option value="">ë¯¸ì„ íƒ</option>' +
-							'<option value="ì¡¸ì—…">ì¡¸ì—…</option>' +
-							'<option value="ì¬í•™">ì¬í•™</option>' +
-							'<option value="ì¤‘í‡´">ì¤‘í‡´</option>' +
+							'<option value="">¹Ì¼±ÅÃ</option>' +
+							'<option value="Á¹¾÷">Á¹¾÷</option>' +
+							'<option value="ÀçÇĞ">ÀçÇĞ</option>' +
+							'<option value="ÁßÅğ">ÁßÅğ</option>' +
 						'</select>' +
 					'</td>' +
 					'<td>' +
 						'<input id="eduSchoolName_' +rowNum + '" name="eduSchoolName_' +rowNum + '" type="text" data-index=' + i + '>' +
 						'<select id="eduLocation_' +rowNum + '" name="eduLocation_' +rowNum + '" data-index=' + i + '>' +
-							'<option value="">ë¯¸ì„ íƒ</option>' +
-							'<option value="ì„œìš¸">ì„œìš¸</option>' +
-							'<option value="ê²½ê¸°">ê²½ê¸°</option>' +
-							'<option value="ì¸ì²œ">ì¸ì²œ</option>' +
-							'<option value="ë¶€ì‚°">ë¶€ì‚°</option>' +
-							'<option value="ëŒ€êµ¬">ëŒ€êµ¬</option>' +
-							'<option value="ê´‘ì£¼">ê´‘ì£¼</option>' +
-							'<option value="ëŒ€ì „">ëŒ€ì „</option>' +
-							'<option value="ìš¸ì‚°">ìš¸ì‚°</option>' +
-							'<option value="ì„¸ì¢…">ì„¸ì¢…</option>' +
-							'<option value="ê°•ì›">ê°•ì›</option>' +
-							'<option value="ì¶©ë¶">ì¶©ë¶</option>' +
-							'<option value="ì¶©ë‚¨">ì¶©ë‚¨</option>' +
-							'<option value="ì „ë¶">ì „ë¶</option>' +
-							'<option value="ì „ë‚¨">ì „ë‚¨</option>' +
-							'<option value="ê²½ë¶">ê²½ë¶</option>' +
-							'<option value="ê²½ë‚¨">ê²½ë‚¨</option>' +
-							'<option value="ì œì£¼">ì œì£¼</option>' +
+							'<option value="">¹Ì¼±ÅÃ</option>' +
+							'<option value="¼­¿ï">¼­¿ï</option>' +
+							'<option value="°æ±â">°æ±â</option>' +
+							'<option value="ÀÎÃµ">ÀÎÃµ</option>' +
+							'<option value="ºÎ»ê">ºÎ»ê</option>' +
+							'<option value="´ë±¸">´ë±¸</option>' +
+							'<option value="±¤ÁÖ">±¤ÁÖ</option>' +
+							'<option value="´ëÀü">´ëÀü</option>' +
+							'<option value="¿ï»ê">¿ï»ê</option>' +
+							'<option value="¼¼Á¾">¼¼Á¾</option>' +
+							'<option value="°­¿ø">°­¿ø</option>' +
+							'<option value="ÃæºÏ">ÃæºÏ</option>' +
+							'<option value="Ãæ³²">Ãæ³²</option>' +
+							'<option value="ÀüºÏ">ÀüºÏ</option>' +
+							'<option value="Àü³²">Àü³²</option>' +
+							'<option value="°æºÏ">°æºÏ</option>' +
+							'<option value="°æ³²">°æ³²</option>' +
+							'<option value="Á¦ÁÖ">Á¦ÁÖ</option>' +
 						'</select>' +
 					'</td>' +
 					'<td><input id="eduMajor_' +rowNum + '" name="eduMajor_' +rowNum + '" type="text" data-index=' + i + '></td>' +
 					'<td><input id="eduGrade_' +rowNum + '" name="eduGrade_' +rowNum + '" type="text" data-index=' + i + '></td>' +
 				'</tr>';
 			
-			// í…Œì´ë¸” í–‰ ì¶”ê°€
+			// Å×ÀÌºí Çà Ãß°¡
 			$j("#educationList").append(educationHtml);
 			
-			// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+			// Ãß°¡ÇÑ Çà¿¡ °ª ³Ö±â
 			$j("#eduStartPeriod_" + rowNum).val(item.startPeriod);
 			$j("#eduEndPeriod_" + rowNum).val(item.endPeriod);
 			$j("#eduDivision_" + rowNum).val(item.division);
@@ -218,8 +218,8 @@
 			$j("#eduGrade_" + rowNum).val(item.grade);
 		}
 		
-		// ê²½ë ¥ ì˜ì—­
-		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		// °æ·Â ¿µ¿ª
+		// ¾Æ¹«°Íµµ ¾øÀ¸¸é ºóÅ×ÀÌºí Ãß°¡ÇØÁÖ±â
 		
 		var hasActiveCareer = careerList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
 		if(!hasActiveCareer) {
@@ -234,7 +234,7 @@
 		for (var i = 0; i < careerList.length; i++) {
 			var item = careerList[i];
 			
-			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			// »èÁ¦µÈ ÇàÀº ³Ñ¾î°¡±â
 			if (item.status === "D" || item.status === "X") {
 				continue;
 			}
@@ -254,10 +254,10 @@
             		'<td><input type="text" id="carLocation_' + rowNum + '" name="carLocation_' + rowNum + '" data-index=' + i + '></td>' +
         		'</tr>';
 			
-        	// í…Œì´ë¸”ì— í–‰ ì¶”ê°€
+        	// Å×ÀÌºí¿¡ Çà Ãß°¡
 			$j("#careerList").append(careerHtml);
 			
-			// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+			// Ãß°¡ÇÑ Çà¿¡ °ª ³Ö±â
 			$j("#carStartPeriod_" + rowNum).val(item.startPeriod);
 			$j("#carEndPeriod_" + rowNum).val(item.endPeriod);
 			$j("#carCompName_" + rowNum).val(item.compName);
@@ -267,8 +267,8 @@
 		}
 		
 		
-		// ìê²©ì¦ ì˜ì—­
-		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		// ÀÚ°İÁõ ¿µ¿ª
+		// ¾Æ¹«°Íµµ ¾øÀ¸¸é ºóÅ×ÀÌºí Ãß°¡ÇØÁÖ±â
 		var hasActiveCertificate = certificateList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
 		if(!hasActiveCertificate) {
 			certificateList.push(newCertificate());
@@ -282,7 +282,7 @@
 		for (var i = 0; i < certificateList.length; i++) {
 			var item = certificateList[i];
 			
-			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			// »èÁ¦µÈ ÇàÀº ³Ñ¾î°¡±â
 			if (item.status === "D" || item.status === "X") {
 				continue;
 			}
@@ -297,10 +297,10 @@
             		'<td><input id="certOrganizeName_' + rowNum + '" name="certOrganizeName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
         		'</tr>';
 			
-        	// í…Œì´ë¸”ì— í–‰ ì¶”ê°€
+        	// Å×ÀÌºí¿¡ Çà Ãß°¡
 			$j("#certificateList").append(certificateHtml);
         	
-        	// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+        	// Ãß°¡ÇÑ Çà¿¡ °ª ³Ö±â
 			$j("#certQualifiName_" + rowNum).val(item.qualifiName);
 			$j("#certAcquDate_" + rowNum).val(item.acquDate);
 			$j("#certOrganizeName_" + rowNum).val(item.organizeName);
@@ -308,12 +308,12 @@
 		}
 		
 		
-		// submitì´ Yì´ë©´ ëª¨ë“  input, select ìš”ì†Œì— readOnly, disableê±¸ì–´ì„œ ë³€ê²½ ëª»í•˜ê²Œ ë§Œë“¤ê¸°
+		// submitÀÌ YÀÌ¸é ¸ğµç input, select ¿ä¼Ò¿¡ readOnly, disable°É¾î¼­ º¯°æ ¸øÇÏ°Ô ¸¸µé±â
 		if (submit === "Y") {
-			// ì¼ë°˜ í…ìŠ¤íŠ¸ ì…ë ¥ì°½ì„ ì½ê¸° ì „ìš©ìœ¼ë¡œ ë³€ê²½
+			// ÀÏ¹İ ÅØ½ºÆ® ÀÔ·ÂÃ¢À» ÀĞ±â Àü¿ëÀ¸·Î º¯°æ
 			$j("input[type='text']").prop("readonly", true);
 			
-			// ë“œëë‹¤ìš´, ì²´í¬ë°•ìŠ¤, ë²„íŠ¼ë“¤ ë¹„í™œì„±í™”
+			// µå¶ø´Ù¿î, Ã¼Å©¹Ú½º, ¹öÆ°µé ºñÈ°¼ºÈ­
 			$j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
 		}
 	}
@@ -360,8 +360,8 @@
 	
 	function sendRecruit() {
 		
-		// í˜„ì¬ ì…ë ¥ëœ ë°ì´í„° ê°€ì ¸ì˜¤ê¸° -> ì½ì–´ì™”ë˜ ê°’ê³¼ ë¹„êµí•´ì„œ CRUDì¤‘ ì–´ë–¤ ìƒíƒœì¸ì§€ ë„£ê¸°
-		//			ìƒˆë¡œìš´ ê°’ì´ë‹¤ -> C / ê¸°ì¡´ ê°’ì´ë‹¤ -> R(ê¸°ë³¸ ê°’ì´ë¯€ë¡œ ë”°ë¡œ ì²˜ë¦¬X) / ê¸°ì¡´ê³¼ ë‹¤ë¥´ë‹¤ -> U / ì‚­ì œëœ ê°’ì´ë‹¤ -> D(í•˜ì§€ë§ Dì˜ ê²½ìš° ì‚­ì œ ë²„íŠ¼ì—ì„œ ì²˜ë¦¬í•˜ë¯€ë¡œ ìƒê°X)
+		// ÇöÀç ÀÔ·ÂµÈ µ¥ÀÌÅÍ °¡Á®¿À±â -> ÀĞ¾î¿Ô´ø °ª°ú ºñ±³ÇØ¼­ CRUDÁß ¾î¶² »óÅÂÀÎÁö ³Ö±â
+		//			»õ·Î¿î °ªÀÌ´Ù -> C / ±âÁ¸ °ªÀÌ´Ù -> R(±âº» °ªÀÌ¹Ç·Î µû·Î Ã³¸®X) / ±âÁ¸°ú ´Ù¸£´Ù -> U / »èÁ¦µÈ °ªÀÌ´Ù -> D(ÇÏÁö¸Á DÀÇ °æ¿ì »èÁ¦ ¹öÆ°¿¡¼­ Ã³¸®ÇÏ¹Ç·Î »ı°¢X)
 		
 		syncListFromTable();	
 		
@@ -386,9 +386,9 @@
 				
 				if(data.success === "Y") {
 					if(submit === "Y") {
-						alert("ì œì¶œì´ ì™„ë£Œë˜ì—ˆìŠµë‹ˆë‹¤.");
+						alert("Á¦ÃâÀÌ ¿Ï·áµÇ¾ú½À´Ï´Ù.");
 					} else {
-						alert("ì„ì‹œ ì €ì¥ë˜ì—ˆìŠµë‹ˆë‹¤.")
+						alert("ÀÓ½Ã ÀúÀåµÇ¾ú½À´Ï´Ù.")
 					}					
 					location.reload();	
 				}
@@ -412,7 +412,7 @@
 				
 			},
 			error: function(jqXHR, textStatus, errorThrown) {
-			   	alert("ì‹¤íŒ¨");
+			   	alert("½ÇÆĞ");
 			}
 		});		
 	}
@@ -433,15 +433,15 @@
 					return;
 				}
 				
-				// ê°€ì ¸ì˜¨ ë°ì´í„°ë¥¼ ì ìš©í•˜ê¸°				
+				// °¡Á®¿Â µ¥ÀÌÅÍ¸¦ Àû¿ëÇÏ±â				
 				var info = (data && data.recruit) ? data.recruit : data;
 
 				if (!info) {
-					alert("ì¡°íšŒëœ ë°ì´í„°ê°€ ì—†ìŠµë‹ˆë‹¤.");
+					alert("Á¶È¸µÈ µ¥ÀÌÅÍ°¡ ¾ø½À´Ï´Ù.");
 					return;
 				}
 
-				// ë“¤ì–´ì˜¨ ë°ì´í„°ë§Œ ì—…ë°ì´íŠ¸
+				// µé¾î¿Â µ¥ÀÌÅÍ¸¸ ¾÷µ¥ÀÌÆ®
 				recruitVo = stampOriginal(info.recruitVo || recruitVo);
 				educationList = (Array.isArray(info.educationList) ? info.educationList : []).map(stampOriginal);
 				careerList = (Array.isArray(info.careerList) ? info.careerList : []).map(stampOriginal);
@@ -458,16 +458,16 @@
 					expectedSalary: expectedSalary
 				};
 				
-				// ë“¤ì–´ì˜¨ ë°ì´í„°ë¥¼ ë°”íƒ•ìœ¼ë¡œ í˜ì´ì§€ ì—…ë°ì´íŠ¸
+				// µé¾î¿Â µ¥ÀÌÅÍ¸¦ ¹ÙÅÁÀ¸·Î ÆäÀÌÁö ¾÷µ¥ÀÌÆ®
 				updatePage();
 			},
 			error: function() {
-				alert("ì‹¤íŒ¨");
+				alert("½ÇÆĞ");
 			}
 			
 		});
 
-		// í•™ë ¤ ë²„íŠ¼
+		// ÇĞ·Á ¹öÆ°
 		$j("#addEducation").on("click", function() {
 			withPreservedState(function() {
 				educationList.push(newEducation());
@@ -478,7 +478,7 @@
 			var checkedBoxes = $j("#educationList input[type='checkbox']:checked");
 			
 			if(checkedBoxes.length === 0) {
-				alert("ì‚­ì œí•  í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+				alert("»èÁ¦ÇÒ Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
 				return;
 			}
 			
@@ -491,19 +491,19 @@
 			});
 		});
 		
-		//  ê²½ë ¥ ì¶”ê°€ ë²„íŠ¼
+		//  °æ·Â Ãß°¡ ¹öÆ°
 		$j("#addCareer").on("click", function() {
 			withPreservedState(function() {
 				careerList.push(newCareer());
 			});
 		});
 
-		// ê²½ë ¥ ì‚­ì œ ë²„íŠ¼
+		// °æ·Â »èÁ¦ ¹öÆ°
 		$j("#removeCareer").on("click", function() {
 		    var checkedBoxes = $j("#careerList input[type='checkbox']:checked");
 		    
 		    if (checkedBoxes.length === 0) {
-		        alert("ì‚­ì œí•  ê²½ë ¥ í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+		        alert("»èÁ¦ÇÒ °æ·Â Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
 		        return;
 		    }
 			
@@ -525,12 +525,12 @@
 			});
 		});
 
-		// ê²½ë ¥ ì‚­ì œ ë²„íŠ¼
+		// °æ·Â »èÁ¦ ¹öÆ°
 		$j("#removeCertificate").on("click", function() {
 		    var checkedBoxes = $j("#certificateList input[type='checkbox']:checked");
 		    
 		    if (checkedBoxes.length === 0) {
-		        alert("ì‚­ì œí•  ê²½ë ¥ í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+		        alert("»èÁ¦ÇÒ °æ·Â Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
 		        return;
 		    }
 
@@ -545,14 +545,14 @@
 		
 		
 		
-		// ì €ì¥ ë²„íŠ¼
+		// ÀúÀå ¹öÆ°
 		$j("#saveBtn").on("click", function() {
 			
 			submit = "N";
 			sendRecruit();
 		});
 		
-		// ì œì¶œ ë²„íŠ¼
+		// Á¦Ãâ ¹öÆ°
 		$j("#submitBtn").on("click", function() {
 			
 			submit = "Y";
@@ -563,76 +563,76 @@
 </script>
 <body>
 	<div align="center">
-		<h1>ì…ì‚¬ ì§€ì›ì„œ</h1>
+		<h1>ÀÔ»ç Áö¿ø¼­</h1>
 	</div>
 	
 	<table align="center" border="1" width="98%"> <tr><td>	
 		<table align="center" border="1" id="recruitVo">
 			<tr>
-				<td align="center">ì´ë¦„</td>
+				<td align="center">ÀÌ¸§</td>
 				<td><input id="name" name="name" type="text" value="${recruit.recruitVo.name}"></td>
-				<td align="center">ìƒë…„ì›”ì¼</td>
+				<td align="center">»ı³â¿ùÀÏ</td>
 				<td><input id="birth" name="birth" type="text" value="${recruit.recruitVo.birth}"></td>
 			</tr>
 			<tr>
-				<td align="center">ì„±ë³„</td>
+				<td align="center">¼ºº°</td>
 				<td>
 					<select id="gender" name="gender">
-						<option value="" selected>ë¯¸ì„ íƒ</option>
-						<option value="ë‚¨ì„±">ë‚¨ì„±</option>
-						<option value="ì—¬ì„±">ì—¬ì„±</option>
+						<option value="" selected>¹Ì¼±ÅÃ</option>
+						<option value="³²¼º">³²¼º</option>
+						<option value="¿©¼º">¿©¼º</option>
 					</select>
 				</td>
-				<td align="center">ì—°ë½ì²˜</td>
+				<td align="center">¿¬¶ôÃ³</td>
 				<td><input id="phone" name="phone" type="text" value="${recruit.recruitVo.phone}"></td>
 			</tr>
 			<tr>
 				<td align="center">email</td>
 				<td><input id="email" name="email" type="text"></td>
-				<td align="center">ì£¼ì†Œ</td>
+				<td align="center">ÁÖ¼Ò</td>
 				<td><input id="addr" name="addr" type="text"></td>
 			</tr>
 			<tr>
-				<td align="center">í¬ë§ê·¼ë¬´ì§€</td>
+				<td align="center">Èñ¸Á±Ù¹«Áö</td>
 				<td>
 					<select id="location" name="location">
-						<option value="">ë¯¸ì„ íƒ</option>
-						<option value="ì „êµ­">ì „êµ­</option>
-						<option value="ì„œìš¸">ì„œìš¸</option>
-						<option value="ê²½ê¸°">ê²½ê¸°</option>
-						<option value="ì¸ì²œ">ì¸ì²œ</option>
-						<option value="ë¶€ì‚°">ë¶€ì‚°</option>
-						<option value="ëŒ€êµ¬">ëŒ€êµ¬</option>
-						<option value="ê´‘ì£¼">ê´‘ì£¼</option>
-						<option value="ëŒ€ì „">ëŒ€ì „</option>
-						<option value="ìš¸ì‚°">ìš¸ì‚°</option>
-						<option value="ì„¸ì¢…">ì„¸ì¢…</option>
-						<option value="ê°•ì›">ê°•ì›</option>
-						<option value="ì¶©ë¶">ì¶©ë¶</option>
-						<option value="ì¶©ë‚¨">ì¶©ë‚¨</option>
-						<option value="ì „ë¶">ì „ë¶</option>
-						<option value="ì „ë‚¨">ì „ë‚¨</option>
-						<option value="ê²½ë¶">ê²½ë¶</option>
-						<option value="ê²½ë‚¨">ê²½ë‚¨</option>
-						<option value="ì œì£¼">ì œì£¼</option>
+						<option value="">¹Ì¼±ÅÃ</option>
+						<option value="Àü±¹">Àü±¹</option>
+						<option value="¼­¿ï">¼­¿ï</option>
+						<option value="°æ±â">°æ±â</option>
+						<option value="ÀÎÃµ">ÀÎÃµ</option>
+						<option value="ºÎ»ê">ºÎ»ê</option>
+						<option value="´ë±¸">´ë±¸</option>
+						<option value="±¤ÁÖ">±¤ÁÖ</option>
+						<option value="´ëÀü">´ëÀü</option>
+						<option value="¿ï»ê">¿ï»ê</option>
+						<option value="¼¼Á¾">¼¼Á¾</option>
+						<option value="°­¿ø">°­¿ø</option>
+						<option value="ÃæºÏ">ÃæºÏ</option>
+						<option value="Ãæ³²">Ãæ³²</option>
+						<option value="ÀüºÏ">ÀüºÏ</option>
+						<option value="Àü³²">Àü³²</option>
+						<option value="°æºÏ">°æºÏ</option>
+						<option value="°æ³²">°æ³²</option>
+						<option value="Á¦ÁÖ">Á¦ÁÖ</option>
 					</select>
 				</td>
-				<td align="center">ê·¼ë¬´í˜•íƒœ</td>
+				<td align="center">±Ù¹«ÇüÅÂ</td>
 				<td>
 					<select id="workType" name="workType">
-						<option value="">ë¯¸ì„ íƒ</option>
-						<option value="ì •ê·œì§">ì •ê·œì§</option>
-						<option value="ê³„ì•½ì§">ê³„ì•½ì§</option>
+						<option value="">¹Ì¼±ÅÃ</option>
+						<option value="Á¤±ÔÁ÷">Á¤±ÔÁ÷</option>
+						<option value="°è¾àÁ÷">°è¾àÁ÷</option>
 					</select>
 				</td>
 			</tr>
 		</table>
 		<table id="recruitSummary" border="1" align="center" style="display:none;">
 			<tr>
-				<td align="center" width="181">í•™ë ¥ì‚¬í•­</td>
-				<td align="center" width="181">ê²½ë ¥ì‚¬í•­</td>
-				<td align="center" width="181">í¬ë§ì—°ë´‰</td>
-				<td align="center" width="181">í¬ë§ê·¼ë¬´ì§€/ê·¼ë¬´í˜•íƒœ</td>
+				<td align="center" width="181">ÇĞ·Â»çÇ×</td>
+				<td align="center" width="181">°æ·Â»çÇ×</td>
+				<td align="center" width="181">Èñ¸Á¿¬ºÀ</td>
+				<td align="center" width="181">Èñ¸Á±Ù¹«Áö/±Ù¹«ÇüÅÂ</td>
 			</tr>		
 			<tr>
 				<td id = "educationSummary"></td>
@@ -642,63 +642,63 @@
 			</tr>
 		</table>
 		<div class="education">
-			<h2>í•™ë ¥</h2>
+			<h2>ÇĞ·Â</h2>
 			<div align="right">
-				<input id="addEducation" type="button" value="ì¶”ê°€">
-				<input id="removeEducation" type="button" value="ì‚­ì œ">	
+				<input id="addEducation" type="button" value="Ãß°¡">
+				<input id="removeEducation" type="button" value="»èÁ¦">	
 			</div>
 			
 			<table align='center' border="1" id="educationList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">ì¬í•™ê¸°ê°„</td>
-					<td align="center" width="53">êµ¬ë¶„</td>
-					<td align="center" width="181">í•™êµëª…(ì†Œì¬ì§€)</td>
-					<td align="center" width="181">ì „ê³µ</td>
-					<td align="center" width="181">í•™ì </td>
+					<td align="center" width="181">ÀçÇĞ±â°£</td>
+					<td align="center" width="53">±¸ºĞ</td>
+					<td align="center" width="181">ÇĞ±³¸í(¼ÒÀçÁö)</td>
+					<td align="center" width="181">Àü°ø</td>
+					<td align="center" width="181">ÇĞÁ¡</td>
 				</tr>
 
 			</table>
 		</div>
 	
 		<div class="career">
-			<h2>ê²½ë ¥</h2>
+			<h2>°æ·Â</h2>
 			<div align="right">
-				<input id="addCareer" type="button" value="ì¶”ê°€">
-				<input id="removeCareer" type="button" value="ì‚­ì œ">	
+				<input id="addCareer" type="button" value="Ãß°¡">
+				<input id="removeCareer" type="button" value="»èÁ¦">	
 			</div>
 			
 			<table align='center' border="1" id="careerList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">ê·¼ë¬´ê¸°ê°„</td>
-					<td align="center" width="181">íšŒì‚¬ëª…</td>
-					<td align="center" width="181">ë¶€ì„œ/ì§ê¸‰/ì§ì±…</td>
-					<td align="center" width="181">ì§€ì—­</td>
+					<td align="center" width="181">±Ù¹«±â°£</td>
+					<td align="center" width="181">È¸»ç¸í</td>
+					<td align="center" width="181">ºÎ¼­/Á÷±Ş/Á÷Ã¥</td>
+					<td align="center" width="181">Áö¿ª</td>
 				</tr>
 			</table>
 		</div>
 	
 		<div class="cetificate">
-			<h2>ìê²©ì¦</h2>
+			<h2>ÀÚ°İÁõ</h2>
 			<div align="right">
-				<input id="addCertificate" type="button" value="ì¶”ê°€">
-				<input id="removeCertificate" type="button" value="ì‚­ì œ">	
+				<input id="addCertificate" type="button" value="Ãß°¡">
+				<input id="removeCertificate" type="button" value="»èÁ¦">	
 			</div>
 			
 			<table align='center' border="1" id="certificateList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">ìê²©ì¦ëª…</td>
-					<td align="center" width="181">ì·¨ë“ì¼</td>
-					<td align="center" width="181">ë°œí–‰ì²˜</td>
+					<td align="center" width="181">ÀÚ°İÁõ¸í</td>
+					<td align="center" width="181">ÃëµæÀÏ</td>
+					<td align="center" width="181">¹ßÇàÃ³</td>
 				</tr>
 			</table>
 		</div>
 	</td></tr></table>
 	<div align="center">
-		<input id="saveBtn" name="saveBtn" type="button" value="ì €ì¥">
-		<input id="submitBtn" name="submitBtn" type="button" value="ì œì¶œ">
+		<input id="saveBtn" name="saveBtn" type="button" value="ÀúÀå">
+		<input id="submitBtn" name="submitBtn" type="button" value="Á¦Ãâ">
 	</div>
 </body>
 </html>
