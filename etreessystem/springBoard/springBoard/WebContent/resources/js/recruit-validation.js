@@ -113,7 +113,6 @@ function validationRecruitVo(recruitVo) {
 	}
 	//var phoneRegex = /^\d{11}$/;
 	var phoneRegex = /^\d{3}-?\d{4}-?\d{4}$/;
-	console.log(phone);
 	if(!phoneRegex.test(phone)) {
 		return {
 			valid: false, 
@@ -512,11 +511,11 @@ function validationEducationList(recruitVo, educationList) {
 		}
 		
 		// 3.85, 3.85/4.5, 4.0, 1등급, A+, 해당없음, - 
-		var gradeRegex = /^[0-9.]+$/;
+		var gradeRegex = /^\d\.?\d?$/;
 		if(!gradeRegex.test(grade)) {
 			return {
 				valid: false,
-				message: "학점은 숫자와 '.'만을 이용해서 입력해주세요(ex: 3.58))",
+				message: "학점은 숫자와 '.'만을 이용해서 입력해주세요(ex: 3.8))('.'의 개수가 1개인지 확인해주세요)",
 				focus: "eduGrade_" + rowNum
 			};
 		}
@@ -955,7 +954,14 @@ function isValidYearMonth(ymStr, allowFuture) {
  * @returns {number}
  */
 function toYearMonthNumber(ymStr) {
-	return Number(String(ymStr).replace(/\./g, ""));
+	
+	var result = String(ymStr).replace(/\./g, "");
+	
+	if (result.length === 8) {
+		result = result.slice(0, 6)	
+	}
+	
+	return Number(result);
 }
 
 /**
