@@ -11,14 +11,14 @@
 
 	$j(document).ready(function(){
 		$j("#submitBtn").on("click",function() {
-			// ÆûÀ» ¸ğµÎ Ã¤¿ü´ÂÁö È®ÀÎÇÏ´Â ·ÎÁ÷ Ãß°¡ ÇÊ¿ä!!
+			// í¼ì„ ëª¨ë‘ ì±„ì› ëŠ”ì§€ í™•ì¸í•˜ëŠ” ë¡œì§ ì¶”ê°€ í•„ìš”!!
 			
 			var unanswered = $j(".loginForm :input").filter(function() {
 				return $j.trim($j(this).val()) === "";
 			});
 		
 			if(unanswered.length > 0) {
-				alert("¸ğµç Ç×¸ñÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
+				alert("ëª¨ë“  í•­ëª©ì„ ì…ë ¥í•´ì£¼ì„¸ìš”.");
 				unanswered.first().focus();
 				return false;
 			}
@@ -28,7 +28,7 @@
 			var phoneRegex = /^\d{3}-?\d{4}-?\d{4}$/;
 			
 			if (!phoneRegex.test(phoneVal)) {
-				alert("ÈŞ´ëÆù¹øÈ£´Â '01012345678' ¶Ç´Â '010-1234-5678'·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
+				alert("íœ´ëŒ€í°ë²ˆí˜¸ëŠ” '01012345678' ë˜ëŠ” '010-1234-5678'ë¡œ ì…ë ¥í•´ì£¼ì„¸ìš”.");
 				$j("#phone").focus();
 				return false;
 			}
@@ -46,7 +46,7 @@
 				success: function(data, textStatus, jqXHR) {
 					
 					if (data.success === "Y") {
-						console.log("ÀÌ¸§, ÀüÈ­¹øÈ£ ¼¼¼Ç ÀúÀå")
+						console.log("ì´ë¦„, ì „í™”ë²ˆí˜¸ ì„¸ì…˜ ì €ì¥")
 						location.href="/recruit/main.do"
 					} else {
 						alert(data.message);
@@ -55,7 +55,7 @@
 					
 				},
 				error: function(jqXHR, textStatus, errorThrown) {
-			    	alert("½ÇÆĞ");
+			    	alert("ì‹¤íŒ¨");
 				}
 			});
 		});
@@ -68,17 +68,17 @@
 		<tr><td>
 			<table class="loginForm" border="1">
 				<tr>
-					<td>ÀÌ¸§</td>
+					<td>ì´ë¦„</td>
 					<td><input id="name" name="name" type="text"></td>
 				</tr>
 				<tr>
-					<td>ÈŞ´ëÆù¹øÈ£</td>
-					<td><input 	id="phone" name="phone" type="text" placeholder="-¾øÀÌ ÀÔ·ÂÇØÁÖ¼¼¿ä"></td>
+					<td>íœ´ëŒ€í°ë²ˆí˜¸</td>
+					<td><input 	id="phone" name="phone" type="text" placeholder="-ì—†ì´ ì…ë ¥í•´ì£¼ì„¸ìš”"></td>
 				</tr>
 			</table>
 		</td></tr>
 		<tr>
-			<td align="center"><input id="submitBtn" type="button" value="ÀÔ»çÁö¿ø"></td>
+			<td align="center"><input id="submitBtn" type="button" value="ì…ì‚¬ì§€ì›"></td>
 		</tr>
 	</table>
 </body>
