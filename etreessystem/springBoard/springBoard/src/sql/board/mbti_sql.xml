@@ -51,7 +51,7 @@
                )
         VALUES 
              ( #{boardType}
-             , (SELECT TO_NUMBER(NVL(MAX(BOARD_NUM), 0)+1)
+             , (SELECT (NVL(MAX(TO_NUMBER(BOARD_NUM)), 0)+1)
 	              FROM BOARD
 	             WHERE BOARD_TYPE = #{boardType})
              , #{boardTitle}
