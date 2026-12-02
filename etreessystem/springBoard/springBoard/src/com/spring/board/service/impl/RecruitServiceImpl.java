@@ -68,8 +68,7 @@ public class RecruitServiceImpl implements RecruitService {
 				for(int i = 0; i < educationList.size(); i++) {
 					EducationVo item = educationList.get(i);
 				
-					String startPeriod = item.getStartPeriod().replace(".", "");
-					String endPeriod = item.getEndPeriod().replace(".", "");
+					String endPeriod = trimToEmpty(item.getEndPeriod()).replace(".", "");
 				
 					if(isBlank(endPeriod)) {
 						endPeriod = today;
@@ -81,30 +80,15 @@ public class RecruitServiceImpl implements RecruitService {
 			    	}
 				}
 				EducationVo latestEducation = educationList.get(latestIdx);
-				String eduStartPeriod = latestEducation.getStartPeriod();
-				String eduEndPeriod = latestEndPeriod;
-			
-				eduStartPeriod = eduStartPeriod.replace(".", "");
-				eduEndPeriod = eduEndPeriod.replace(".", "");
-			
-				
-				
-				int latestEduMonths = toMonthIndex(Integer.parseInt(eduEndPeriod)) - toMonthIndex(Integer.parseInt(eduStartPeriod)) + 1;
-				
-				int latestEduYear = latestEduMonths / 12;
-				int latestEduRest = latestEduMonths % 12;
-				
-				totalEducationPeriod.append(latestEducation.getSchoolName())
-									.append("(");
-				
-				if(latestEduYear != 0) {
-					totalEducationPeriod.append(String.valueOf(latestEduYear)).append("년");
+				String educationYears = inferEducationYears(latestEducation.getSchoolName(), latestEducation.getMajor());
 
+				totalEducationPeriod.append(latestEducation.getSchoolName());
+
+				if(!isBlank(educationYears)) {
+					totalEducationPeriod.append("(").append(educationYears).append(")");
 				}
-				if(latestEduRest != 0) {
-					totalEducationPeriod.append(String.valueOf(latestEduRest)).append("개월");
-				}
-					totalEducationPeriod.append(") ").append(latestEducation.getDivision());
+
+				totalEducationPeriod.append(" ").append(latestEducation.getDivision());
 
 				
 			} else {
@@ -125,7 +109,7 @@ public class RecruitServiceImpl implements RecruitService {
 				
 				for (CareerVo item : careerList) {
 					
-					String endPeriod = item.getEndPeriod().replace(".", "");
+					String endPeriod = trimToEmpty(item.getEndPeriod()).replace(".", "");
 
 					int startYm = toYearMonthNumber(trimToEmpty(item.getStartPeriod()));
 					int endYm = toYearMonthNumber(trimToEmpty(item.getEndPeriod()));;
@@ -441,6 +425,83 @@ public class RecruitServiceImpl implements RecruitService {
 	
 	
 // -------------------------------------------------------------------------------------------	
+	/**
+	 * 학교명(학교급)과 전공을 기반으로 제도상 이수 연한(년제)을 추정합니다.
+	 * 표기용 휴리스틱이며, 판별이 어려운 경우 빈 문자열을 반환합니다.
+	 */
+	private String inferEducationYears(String schoolName, String major) {
+		if (isBlank(schoolName)) {
+			return "";
+		}
+
+		String name = schoolName.replaceAll("\\s+", "").toLowerCase();
+		String majorName = isBlank(major) ? "" : major.replaceAll("\\s+", "").toLowerCase();
+
+		// 대학원(석사/박사)은 년제가 일정하지 않아 표기하지 않는다.
+		if (name.contains("대학원") || name.contains("graduateschool")) {
+			return "";
+		}
+
+		// 학교명에 의/치/한의/약/수의 계열이 드러난 경우 6년제
+		if (name.contains("의과대학") || name.contains("치과대학") || name.contains("한의과대학")
+					|| name.contains("약학대학") || name.contains("수의과대학")
+					|| name.contains("의대") || name.contains("치대") || name.contains("한의대")
+					|| name.contains("약대") || name.contains("수의대")) {
+			return "6년제";
+		}
+
+		// 초등학교 6년제
+		if (name.contains("초등학교") || name.contains("초등")
+					|| name.contains("elementary") || name.contains("primaryschool")) {
+			return "6년제";
+		}
+
+		// 중학교 3년제
+		if (name.contains("중학교") || name.contains("중등")
+					|| name.contains("middleschool") || name.contains("juniorhigh")) {
+			return "3년제";
+		}
+
+		// 고등학교 계열(일반고/마이스터고/특성화고/과학고/영재고/외국어고 등) 3년제
+		if (name.contains("고등학교") || name.contains("고교") || name.endsWith("고")
+					|| name.contains("highschool")) {
+			return "3년제";
+		}
+
+		// 전문대학/전문대/기능대학/폴리텍 등 2년제(3년제 과정도 있으나 대표값 사용)
+		if (name.contains("전문대학") || name.contains("전문대") || name.contains("기능대학")
+					|| name.contains("초급대학") || name.contains("폴리텍")) {
+			return "2년제";
+		}
+
+		// 4년제 대학/대학교(+영문 University): 전공에 따라 년제가 달라진다.
+		if (name.contains("university") || name.contains("대학교") || name.contains("대학")) {
+
+			// 의·치·한의·약·수의 계열은 6년제
+			if (majorName.contains("의예") || majorName.contains("의학") || majorName.contains("치의")
+						|| majorName.contains("한의") || majorName.contains("약학") || majorName.contains("수의")
+						|| majorName.contains("medicine") || majorName.contains("dentistry") || majorName.contains("dental")
+						|| majorName.contains("pharmacy") || majorName.contains("veterinary")) {
+				return "6년제";
+			}
+
+			// 건축학(건축공학 제외)은 5년제
+			if (majorName.contains("건축학")
+						|| (majorName.contains("architecture") && !majorName.contains("architecturalengineering"))) {
+				return "5년제";
+			}
+
+			return "4년제";
+		}
+
+		// 영문 College 2년제
+		if (name.contains("college")) {
+			return "2년제";
+		}
+
+		return "";
+	}
+
 	private boolean isBlank(String value) {
 		return value == null || "".equals(value.trim());
 	}
