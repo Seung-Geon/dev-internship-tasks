@@ -18,6 +18,7 @@
 	<tr>
 		<td ><a href = "/board/boardList.do">board</a></td>
 		<td><a href = "/mbti/mbtiQuestionForm.do">mbti</a></td>
+		<td><a href = "/recruit/login.do">recruit</a></td>
 	</tr>
 </table>	
 

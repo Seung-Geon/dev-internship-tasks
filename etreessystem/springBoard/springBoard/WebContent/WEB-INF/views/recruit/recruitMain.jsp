@@ -6,504 +6,374 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=EUC-KR">
 <title>recruitMain</title>
+
+
+<script type="text/javascript" charset="UTF-8" src="${pageContext.request.contextPath}/resources/js/recruit-validation.js"></script>
+<script type="text/javascript" charset="UTF-8" src="${pageContext.request.contextPath}/resources/js/recruit-form.js"></script>
 </head>
+
 <script type="text/javascript">
 
 	var submit;	// 제출 여부
-	var educationCnt = 1;
-	var careerCnt = 1;
-	var certificateCnt = 1;
 	
-	$j(document).ready(function(){
-		
-		$j.ajax({
-			url: "/recruit/mainContent.do",
-		    dataType: "json",
-			type: "POST",
-			contentType: "application/json",
-			success: function(data, textStatus, jqXHR) {
-				
-				if (data.success === "N") {
-					location.href = "/recruit/login.do";
-				}
-				
-				// 가져온 데이터를 적용하기				
-				var info = (data && data.recruit) ? data.recruit : data;
-
-				if (!info) {
-					alert("조회된 데이터가 없습니다.");
-					return;
-				}
-
-				var recruitVo = info.recruitVo;
-				var educationList = info.educationList;
-				var	careerList = info.careerList;
-				var certificateList = info.certificateList;
-				
-				if(recruitVo !== undefined && recruitVo !== null) {
-					// 1) 개인 신상 채우기 
-					if (recruitVo.name !== undefined && recruitVo.name !== null) {
-						$j("#name").val(recruitVo.name);
-						$j("#name").prop("readonly", true);
-					}
-			
-					if (recruitVo.birth !== undefined && recruitVo.birth !== null) {
-						$j("#birth").val(recruitVo.birth)
-					}		
-			
-					if (recruitVo.gender !== undefined && recruitVo.gender !== null) {
-						$j("#gender").val(recruitVo.gender);
-					}
+	var recruitVo = {
+			seq:		"",
+			name: 		"",
+			birth: 		"",
+			gender: 	"",
+			phone: 		"",
+			email: 		"",
+			addr: 		"",
+			location: 	"",
+			workType: 	"",
+			submit: 	"",
+			status: 	"",
+			_original:	{}
+	};
 	
-					if (recruitVo.phone !== undefined && recruitVo.phone !== null) {
-						$j("#phone").val(recruitVo.phone);
-						$j("#phone").prop("readonly", true);
-					}
-					
-					if (recruitVo.email !== undefined && recruitVo.email !== null) {
-						$j("#email").val(recruitVo.email);
-					}
-					
-					if (recruitVo.addr !== undefined && recruitVo.addr !== null) {
-						$j("#addr").val(recruitVo.addr);
-					}
-					
-					if (recruitVo.location !== undefined && recruitVo.location !== null) {
-						$j("#location").val(recruitVo.location);
-					}
-					
-					if (recruitVo.workType !== undefined && recruitVo.workType !== null) {
-						$j("#workType").val(recruitVo.workType);
-					}
-					
-					submit = recruitVo.submit;
-				}
-				// 2) 학력 채우기
-				if (Array.isArray(educationList) && educationList.length > 0) {
-					
-					$j("#educationList tr:gt(0)").remove();
-					
-					educationCnt = 0;
-					
-					educationList.forEach(function(item) {
-						
-						educationCnt += 1;
-						
-						var startPeriod  = item.startPeriod  || "";
-						var endPeriod = item.endPeriod || "";
-						var schoolName = item.schoolName || "";
-						var major = item.major || "";
-						var grade = item.grade || "";
-						
-						var newHtml = 
-				            '<tr>' +
-			                '<td><input type="checkbox" id="education_' + educationCnt + '"></td>' +
-			                '<td>' +
-			                    '<input type="text" id="eduStartPeriod_' + educationCnt + '" name="eduStartPeriod_' + educationCnt + '" value="' + startPeriod + '"><br>' +
-			                    '~<br>' +
-			                    '<input type="text" id="eduEndPeriod_' + educationCnt + '" name="eduEndPeriod_' + educationCnt + '" value="' + endPeriod + '">' +
-			                '</td>' +
-			                '<td align="center">' +
-			                    '<select id="division_' + educationCnt + '" name="division_' + educationCnt + '">' +
-				                    '<option value="">미선택</option>' +
-			                    	'<option value="졸업"' + (item.division === '졸업' ? ' selected' : '') + '>졸업</option>' +
-			                        '<option value="재학"' + (item.division === '재학' ? ' selected' : '') + '>재학</option>' +
-			                        '<option value="중퇴"' + (item.division === '중퇴' ? ' selected' : '') + '>중퇴</option>' +
-			                    '</select>' +
-			                '</td>' +
-			                '<td>' +
-			                    '<input id="schoolName_' + educationCnt + '" name="schoolName_' + educationCnt + '" type="text" value="' + schoolName + '"> ' +
-			                    '<select id="edulocation_' + educationCnt + '" name="edulocation_' + educationCnt + '">' +
-			                        '<option value="">미선택</option>' +
-			                    	'<option value="서울">서울</option>' +
-			                        '<option value="경기">경기</option>' +
-			                        '<option value="인천">인천</option>' +
-			                        '<option value="부산">부산</option>' +
-			                        '<option value="대구">대구</option>' +
-			                        '<option value="광주">광주</option>' +
-			                        '<option value="대전">대전</option>' +
-			                        '<option value="울산">울산</option>' +
-			                        '<option value="세종">세종</option>' +
-			                        '<option value="강원">강원</option>' +
-			                        '<option value="충북">충북</option>' +
-			                        '<option value="충남">충남</option>' +
-			                        '<option value="전북">전북</option>' +
-			                        '<option value="전남">전남</option>' +
-			                        '<option value="경북">경북</option>' +
-			                        '<option value="경남">경남</option>' +
-			                        '<option value="제주">제주</option>' +
-			                    '</select>' +
-			                '</td>' +
-			                '<td><input id="major_' + educationCnt + '" name="major_' + educationCnt + '" type="text" value="' + major + '"></td>' +
-			                '<td><input id="grade_' + educationCnt + '" name="grade_' + educationCnt + '" type="text" value="' + grade + '"></td>' +
-			            '</tr>';
-			            
-			        	$j("#educationList").append(newHtml);
-			        
-			        	if (item.location) {
-			           		$j("#edulocation_" + educationCnt).val(item.location);
-			        	}
-						
-					});
-				}
-				// 3) 경력 채우기
-				if (Array.isArray(careerList) && careerList.length > 0) {
-					
-					$j("#careerList tr:gt(0)").remove();
-					
-					careerCnt = 0;
-					
-					careerList.forEach(function(item) {
-						careerCnt += 1;
-						
-						var carStartPeriod = item.startPeriod || "";
-						var carEndPeriod = item.endPeriod || "";
-						var compName = item.compName || "";
-						var task = item.task || "";
-						var carLocation = item.location || "";
-						
-						var newHtml =
-				            '<tr>' +
-			                '<td><input id="career_' + careerCnt + '" type="checkbox"></td>' +
-			                '<td>' +
-			                    '<input type="text" id="carStartPeriod_' + careerCnt + '" name="carStartPeriod_' + careerCnt + '" value="' + carStartPeriod + '"><br>' +
-			                    '~<br>' +
-			                    '<input type="text" id="carEndPeriod_' + careerCnt + '" name="carEndPeriod_' + careerCnt + '" value="' + carEndPeriod + '">' +
-			                '</td>' +
-			                '<td><input type="text" id="compName_' + careerCnt + '" name="compName_' + careerCnt + '" value="' + compName + '"></td>' +
-			                '<td><input type="text" id="task_' + careerCnt + '" name="task_' + careerCnt + '" value="' + task + '"></td>' +
-			                '<td><input type="text" id="carLocation_' + careerCnt + '" name="carLocation_' + careerCnt + '" value="' + carLocation + '"></td>' +
-			            '</tr>';
-			            
-				        $j("#careerList").append(newHtml);
-					});				
-				}
-				
-				// 4) 자격증 채우기
-				if (Array.isArray(certificateList) && certificateList.length > 0) {
-					$j("#certificateList tr:gt(0)").remove();
-					
-					certificateCnt = 0;
-					
-					certificateList.forEach(function(item) {
-						
-						certificateCnt += 1;
-						
-						var qualifiName = item.qualifiName || "";
-						var acquDate = item.acquDate || "";
-						var organizeName = item.organizeName || "";
-						
-						var newHtml =
-							
-				            '<tr>' +
-			                	'<td><input id="certificate_' + certificateCnt + '" type="checkbox"></td>' +
-			                	'<td><input id="qualifiName_' + certificateCnt + '" name="qualifiName_' + certificateCnt + '" type="text" value="' + qualifiName + '"></td>' +
-			                	'<td><input id="acquDate_' + certificateCnt + '" name="acquDate_' + certificateCnt + '" type="text" value="' + acquDate + '"></td>' +
-			                	'<td><input id="organizeName_' + certificateCnt + '" name="organizeName_' + certificateCnt + '" type="text" value="' + organizeName + '"></td>' +
-			            	'</tr>';
-			            
-			        	$j("#certificateList").append(newHtml);
-						
-					});	
-				}
-				
-				
-				if (submit === "Y") {
-					// 모든 input 요소에 readonly 적용
-					// .prop("readonly", true)
-					// 드랍다운 또는 체크박스의 경우 readonly가 안먹히므로 disabled를 사용
-					// .prop("disabled", true)
-					
-					// 1. 일반 텍스트 입력창만 읽기 전용(readonly)으로 변경
-				    $j("input[type='text']").prop("readonly", true);
-				    
-				    // 2. 드롭다운(select), 체크박스(input[type='checkbox']), 그리고 추가/삭제/저장/제출 버튼 비활성화
-				    $j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
-					
-				}
-			},
-			error: function() {
-				alert("실패");
-			}
-			
-		});
+	// model에서 계산되서 오는 값이므로 스냅샷 불필요
+	var recruitSummary = {
+			totalEducationPeriod: "",
+			totalCareerPeriod: "",
+			expectedSalary: ""
+	};
 
-		// 학려 버튼
-		$j("#addEducation").on("click", function() {
-		    educationCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input type="checkbox" id="education_' + educationCnt + '"></td>' +
-		            '<td>' +
-		                '<input type="text" id="eduStartPeriod_' + educationCnt + '" name="eduStartPeriod_' + educationCnt + '"><br>' +
-		                '~<br>' +
-		                '<input type="text" id="eduEndPeriod_' + educationCnt + '" name="eduEndPeriod_' + educationCnt + '">' +
-		            '</td>' +
-		            '<td align="center">' +
-		                '<select id="division_' + educationCnt + '" name="division_' + educationCnt + '">' +
-		                    '<option value="">미선택</option>' +
-		                	'<option value="졸업">졸업</option>' +
-		                    '<option value="재학">재학</option>' +
-		                    '<option value="중퇴">중퇴</option>' +
-		                '</select>' +
-		            '</td>' +
-		            '<td>' +
-		                '<input id="schoolName_' + educationCnt + '" name="schoolName_' + educationCnt + '" type="text"> ' +
-		                '<select id="edulocation_' + educationCnt + '" name="edulocation_' + educationCnt + '">' +
-	                    	'<option value="">미선택</option>' +
-		                	'<option value="서울">서울</option>' +
-		                    '<option value="경기">경기</option>' +
-		                    '<option value="인천">인천</option>' +
-		                    '<option value="부산">부산</option>' +
-		                    '<option value="대구">대구</option>' +
-		                    '<option value="광주">광주</option>' +
-		                    '<option value="대전">대전</option>' +
-		                    '<option value="울산">울산</option>' +
-		                    '<option value="세종">세종</option>' +
-		                    '<option value="강원">강원</option>' +
-		                    '<option value="충북">충북</option>' +
-		                    '<option value="충남">충남</option>' +
-		                    '<option value="전북">전북</option>' +
-		                    '<option value="전남">전남</option>' +
-		                    '<option value="경북">경북</option>' +
-		                    '<option value="경남">경남</option>' +
-		                    '<option value="제주">제주</option>' +
-		                '</select>' +
-		            '</td>' +
-		            '<td><input id="major_' + educationCnt + '" name="major_' + educationCnt + '" type="text"></td>' +
-		            '<td><input id="grade_' + educationCnt + '" name="grade_' + educationCnt + '" type="text"></td>' +
-		        '</tr>';
-		        
-		    $j("#educationList").append(newHtml);
-		});
-		
-		$j("#removeEducation").on("click", function() {
-			var checkedBoxes = $j("#educationList input[type='checkbox']:checked");
-			
-			if(checkedBoxes.length === 0) {
-				alert("삭제할 항목을 선택해 주세요.");
-				return;
-			}
-			
-			var totalRows = $j("#educationList tr").length -1;
-			if(totalRows - checkedBoxes.length < 1) {
-				alert("최소 1개의 학력 정보는 남겨두어야 합니다.");
-				return;
-			}
-			
-			checkedBoxes.closest("tr").remove();
-			
-			reindexEducation();
-		});
-		
-		//  경력 추가 버튼
-		$j("#addCareer").on("click", function() {
-		    careerCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input id="career_' + careerCnt + '" type="checkbox"></td>' +
-		            '<td>' +
-		                '<input type="text" id="carStartPeriod_' + careerCnt + '" name="carStartPeriod_' + careerCnt + '"><br>' +
-		                '~<br>' +
-		                '<input type="text" id="carEndPeriod_' + careerCnt + '" name="carEndPeriod_' + careerCnt + '">' +
-		            '</td>' +
-		            '<td><input type="text" id="compName_' + careerCnt + '" name="compName_' + careerCnt + '"></td>' +
-		            '<td><input type="text" id="task_' + careerCnt + '" name="task_' + careerCnt + '"></td>' +
-		            '<td><input type="text" id="carLocation_' + careerCnt + '" name="carLocation_' + careerCnt + '"></td>' +
-		        '</tr>';
-		        
-		    $j("#careerList").append(newHtml);
-		});
-
-		// 경력 삭제 버튼
-		$j("#removeCareer").on("click", function() {
-		    var checkedBoxes = $j("#careerList input[type='checkbox']:checked");
-		    
-		    if (checkedBoxes.length === 0) {
-		        alert("삭제할 경력 항목을 선택해 주세요.");
-		        return;
-		    }
-
-		    checkedBoxes.closest("tr").remove();
-		 	reindexCareer();
-		});
-		
-		
-		$j("#addCertificate").on("click", function() {
-		    certificateCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input id="certificate_' + certificateCnt + '" type="checkbox"></td>' +
-		            '<td><input id="qualifiName_' + certificateCnt + '" name="qualifiName_' + certificateCnt + '" type="text"></td>' +
-		            '<td><input id="acquDate_' + certificateCnt + '" name="acquDate_' + certificateCnt + '" type="text"></td>' +
-		            '<td><input id="organizeName_' + certificateCnt + '" name="organizeName_' + certificateCnt + '" type="text"></td>' +
-		        '</tr>';
-		        
-		    $j("#certificateList").append(newHtml);
-		});
-
-		$j("#removeCertificate").on("click", function() {
-		    var checkedBoxes = $j("#certificateList input[type='checkbox']:checked");
-		    
-		    if (checkedBoxes.length === 0) {
-		        alert("삭제할 자격증 항목을 선택해 주세요.");
-		        return;
-		    }
-		    
-
-		    checkedBoxes.closest("tr").remove();
-		    reindexCertificate();
-		});
-
-		
-		
-		// 저장 버튼
-		$j("#saveBtn").on("click", function() {
-			
-			submit = "N";
-			sendRecruit();
-		});
-		
-		// 제출 버튼
-		$j("#submitBtn").on("click", function() {
-			
-			submit = "Y";
-			sendRecruit();
-		});
-	});
+	var educationList = [];
+	var careerList = [];
+	var certificateList = [];
 	
-	function reindexEducation() {
-	    // 헤더(첫 번째 tr)를 제외한 모든 데이터 행을 순회
-	    $j("#educationList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1; // 1부터 다시 시작
-	        
-	        // 현재 행(tr) 내부의 모든 input, select 태그의 id와 name 끝자리 숫자를 교체
-	        $j(this).find("input, select").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // 전역 카운트 변수도 현재 남은 행 개수로 동기화
-	    educationCnt = $j("#educationList tr:gt(0)").length;
+	function readRecruitForm() {
+	    return {
+	        name:     $j("#name").val(),
+	        birth:    $j("#birth").val(),
+	        gender:   $j("#gender").val(),
+	        phone:    $j("#phone").val(),
+	        email:    $j("#email").val(),
+	        addr:     $j("#addr").val(),
+	        location: $j("#location").val(),
+	        workType: $j("#workType").val(),
+	        submit:   submit
+	    };
 	}
 	
-	function reindexCareer() {
-	    $j("#careerList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1;
-	        
-	        $j(this).find("input").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // 카운트 변수도 현재 행 개수와 동기화
-	    careerCnt = $j("#careerList tr:gt(0)").length;
+	function readEducationItem($row) {
+	    return {
+	        startPeriod: $row.find("input[name^='eduStartPeriod']").val(),
+	        endPeriod:   $row.find("input[name^='eduEndPeriod']").val(),
+	        division:    $row.find("select[name^='eduDivision']").val(),
+	        schoolName:  $row.find("input[name^='eduSchoolName']").val(),
+	        location:    $row.find("select[name^='eduLocation']").val(),
+	        major:       $row.find("input[name^='eduMajor']").val(),
+	        grade:       $row.find("input[name^='eduGrade']").val()
+	    };
+	}
+
+	function readCareerItem($row) {
+	    return {
+	        startPeriod: $row.find("input[name^='carStartPeriod']").val(),
+	        endPeriod:   $row.find("input[name^='carEndPeriod']").val(),
+	        compName:    $row.find("input[name^='carCompName']").val(),
+	        task:        $row.find("input[name^='carTask']").val(),
+	        location:    $row.find("input[name^='carLocation']").val()
+	    };
+	}
+
+	function readCertificateItem($row) {
+	    return {
+	        qualifiName:  $row.find("input[name^='certQualifiName']").val(),
+	        acquDate:     $row.find("input[name^='certAcquDate']").val(),
+	        organizeName: $row.find("input[name^='certOrganizeName']").val()
+	    };
+	}
+
+	function syncRows(tableId, list, reader) {
+		$j(tableId + " tr:gt(0)").each(function() {
+			var $row = $j(this);
+			var idx = Number($row.find("input[type='checkbox']").data("index"));
+			var item = list[idx];
+			
+			if(!item || item.status === "D" || item.status === "X") return;
+			
+			syncItem(item, reader($row));
+		});
 	}
 	
-	function reindexCertificate() {
-	    $j("#certificateList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1;
-	        
-	        $j(this).find("input").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // 카운트 변수도 현재 행 개수와 동기화
-	    certificateCnt = $j("#certificateList tr:gt(0)").length;
+	function syncListFromTable() {
+		syncItem(recruitVo, readRecruitForm());
+		syncRows("#educationList", educationList, readEducationItem);
+		syncRows("#careerList", careerList, readCareerItem);
+		syncRows("#certificateList", certificateList, readCertificateItem);
+	}
+	
+	function withPreservedState(mutate) {
+		syncListFromTable();	// 현재 입력값 보존
+		mutate();
+		updatePage();			// 재렌더
+	}
+	
+	function updatePage() {
+		// 인적사항 영역
+		$j("#name").val(recruitVo.name);
+		$j("#name").prop("readonly", true);
+		
+		$j("#birth").val(recruitVo.birth);
+		$j("#gender").val(recruitVo.gender);
+		$j("#phone").val(recruitVo.phone);
+		$j("#phone").prop("readonly", true);
+		
+		$j("#email").val(recruitVo.email);
+		$j("#addr").val(recruitVo.addr);
+		$j("#location").val(recruitVo.location);
+		$j("#workType").val(recruitVo.workType);
+		submit = recruitVo.submit;
+		
+		// 요약 영역
+		if(!isBlankValue(submit)) {
+			$j("#educationSummary").text(recruitSummary.totalEducationPeriod);
+			$j("#careerSummary").text(recruitSummary.totalCareerPeriod);
+			$j("#expectedSalary").text(recruitSummary.expectedSalary);
+			$j("#locationSummary").text(recruitVo.location);
+			$j("#workTypeSummary").text(recruitVo.workType);
+			
+			$j("#recruitSummary").show();
+		}
+		
+		// 학력 영역
+		// 아무것도 없으면 빈테이블 추가해주기
+		
+		var hasActiveEducation = educationList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if (!hasActiveEducation) {
+			educationList.push(newEducation());
+		} 
+
+		// 일단 테이블을 날리고 시작할까?
+		var educationBoxes = $j("#educationList tr:gt(0)");
+	    if (educationBoxes.length > 0) {
+			educationBoxes.remove();
+	    }
+		
+		for (var i = 0; i < educationList.length; i++) 
+		{
+			var item = educationList[i];
+			
+			// 삭제된 행은 넘어가기
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			var educationHtml = 
+				'<tr>' +
+					'<td><input type="checkbox" id="eduChk_' +rowNum + '" data-index=' + i + '></td>' +
+					'<td>' +
+						'<input type="text" id="eduStartPeriod_' +rowNum + '" name="eduStartPeriod_' +rowNum + '" data-index=' + i + '><br>~<br>' +
+						'<input type="text" id="eduEndPeriod_' +rowNum + '" name="eduEndPeriod_' +rowNum + '" data-index=' + i + '>' +
+					'</td>' +
+					'<td align="center">' +
+						'<select id="eduDivision_' +rowNum + '" name="eduDivision_' +rowNum + '" data-index=' + i + '>' +
+							'<option value="">미선택</option>' +
+							'<option value="졸업">졸업</option>' +
+							'<option value="재학">재학</option>' +
+							'<option value="중퇴">중퇴</option>' +
+						'</select>' +
+					'</td>' +
+					'<td>' +
+						'<input id="eduSchoolName_' +rowNum + '" name="eduSchoolName_' +rowNum + '" type="text" data-index=' + i + '>' +
+						'<select id="eduLocation_' +rowNum + '" name="eduLocation_' +rowNum + '" data-index=' + i + '>' +
+							'<option value="">미선택</option>' +
+							'<option value="서울">서울</option>' +
+							'<option value="경기">경기</option>' +
+							'<option value="인천">인천</option>' +
+							'<option value="부산">부산</option>' +
+							'<option value="대구">대구</option>' +
+							'<option value="광주">광주</option>' +
+							'<option value="대전">대전</option>' +
+							'<option value="울산">울산</option>' +
+							'<option value="세종">세종</option>' +
+							'<option value="강원">강원</option>' +
+							'<option value="충북">충북</option>' +
+							'<option value="충남">충남</option>' +
+							'<option value="전북">전북</option>' +
+							'<option value="전남">전남</option>' +
+							'<option value="경북">경북</option>' +
+							'<option value="경남">경남</option>' +
+							'<option value="제주">제주</option>' +
+						'</select>' +
+					'</td>' +
+					'<td><input id="eduMajor_' +rowNum + '" name="eduMajor_' +rowNum + '" type="text" data-index=' + i + '></td>' +
+					'<td><input id="eduGrade_' +rowNum + '" name="eduGrade_' +rowNum + '" type="text" data-index=' + i + '></td>' +
+				'</tr>';
+			
+			// 테이블 행 추가
+			$j("#educationList").append(educationHtml);
+			
+			// 추가한 행에 값 넣기
+			$j("#eduStartPeriod_" + rowNum).val(item.startPeriod);
+			$j("#eduEndPeriod_" + rowNum).val(item.endPeriod);
+			$j("#eduDivision_" + rowNum).val(item.division);
+			$j("#eduSchoolName_" + rowNum).val(item.schoolName);
+			$j("#eduLocation_" + rowNum).val(item.location);
+			$j("#eduMajor_" + rowNum).val(item.major);
+			$j("#eduGrade_" + rowNum).val(item.grade);
+		}
+		
+		// 경력 영역
+		// 아무것도 없으면 빈테이블 추가해주기
+		
+		var hasActiveCareer = careerList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if(!hasActiveCareer) {
+			careerList.push(newCareer());
+		}
+		
+		var careerBoxes = $j("#careerList tr:gt(0)");
+		if (careerBoxes.length > 0) {
+			careerBoxes.remove();
+		}
+		
+		for (var i = 0; i < careerList.length; i++) {
+			var item = careerList[i];
+			
+			// 삭제된 행은 넘어가기
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			
+			var careerHtml = 
+				'<tr>' +
+            		'<td><input id="carChk_' + rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+            		'<td>' +
+                		'<input type="text" id="carStartPeriod_' + rowNum + '" name="carStartPeriod_' + rowNum + '" data-index=' + i + '><br>~<br>' +
+		                '<input type="text" id="carEndPeriod_' + rowNum + '" name="carEndPeriod_' + rowNum + '" data-index=' + i + '>' +
+		            '</td>' +
+        		    '<td><input type="text" id="carCompName_' + rowNum + '" name="carCompName_' + rowNum + '" data-index=' + i + '></td>' +
+            		'<td><input type="text" id="carTask_' + rowNum + '" name="carTask_' + rowNum + '" data-index=' + i + '></td>' +
+            		'<td><input type="text" id="carLocation_' + rowNum + '" name="carLocation_' + rowNum + '" data-index=' + i + '></td>' +
+        		'</tr>';
+			
+        	// 테이블에 행 추가
+			$j("#careerList").append(careerHtml);
+			
+			// 추가한 행에 값 넣기
+			$j("#carStartPeriod_" + rowNum).val(item.startPeriod);
+			$j("#carEndPeriod_" + rowNum).val(item.endPeriod);
+			$j("#carCompName_" + rowNum).val(item.compName);
+			$j("#carTask_" + rowNum).val(item.task);
+			$j("#carLocation_" + rowNum).val(item.location);
+			
+		}
+		
+		
+		// 자격증 영역
+		// 아무것도 없으면 빈테이블 추가해주기
+		var hasActiveCertificate = certificateList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if(!hasActiveCertificate) {
+			certificateList.push(newCertificate());
+		}
+		
+		var certificateBoxes = $j("#certificateList tr:gt(0)");
+		if (certificateBoxes.length > 0) {
+			certificateBoxes.remove();
+		}
+		
+		for (var i = 0; i < certificateList.length; i++) {
+			var item = certificateList[i];
+			
+			// 삭제된 행은 넘어가기
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			var certificateHtml = 
+				'<tr>' +
+        			'<td><input id="certChk_'+ rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+            		'<td><input id="certQualifiName_'+ rowNum +'" name="certQualifiName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+            		'<td><input id="certAcquDate_' + rowNum + '" name="certAcquDate_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+            		'<td><input id="certOrganizeName_' + rowNum + '" name="certOrganizeName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+        		'</tr>';
+			
+        	// 테이블에 행 추가
+			$j("#certificateList").append(certificateHtml);
+        	
+        	// 추가한 행에 값 넣기
+			$j("#certQualifiName_" + rowNum).val(item.qualifiName);
+			$j("#certAcquDate_" + rowNum).val(item.acquDate);
+			$j("#certOrganizeName_" + rowNum).val(item.organizeName);
+        	
+		}
+		
+		
+		// submit이 Y이면 모든 input, select 요소에 readOnly, disable걸어서 변경 못하게 만들기
+		if (submit === "Y") {
+			// 일반 텍스트 입력창을 읽기 전용으로 변경
+			$j("input[type='text']").prop("readonly", true);
+			
+			// 드랍다운, 체크박스, 버튼들 비활성화
+			$j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
+		}
+	}
+	
+	function validationRecruitForm() {
+		var validRecruitVo = validationRecruitVo(recruitVo);
+		if(!validRecruitVo.valid) {
+			alert(validRecruitVo.message);
+			focusKey(validRecruitVo.focus);
+			return false;
+		}
+			
+		var validEducationList = validationEducationList(recruitVo, educationList);
+		if(!validEducationList.valid) {
+			alert(validEducationList.message);
+			focusKey(validEducationList.focus);
+			return false;
+		}
+		
+		var validCareerList = validationCareerList(recruitVo, careerList);
+		if(!validCareerList.valid) {
+			alert(validCareerList.message);
+			focusKey(validCareerList.focus);
+			return false;
+		}
+		
+		var validCertificateList = validationCertificateList(recruitVo, certificateList);
+		if(!validCertificateList.valid) {
+			alert(validCertificateList.message);
+			focusKey(validCertificateList.focus);
+			return false;
+		}
+		
+		return true;
+	}
+	
+	function focusKey(key) {
+		if(isBlankValue(key)) {
+			return;
+		}
+		
+		$j("#"+key).focus();
 	}
 	
 	function sendRecruit() {
 		
-		if(!validationRecruitVo(recruitVo)) { return; }
-		if(!validationEducationList(educationList)) { return; }
-		if(!validationCareerList(careerList)) { return; }
-		if(!validationCertificateList(certificateList)) { return; }
+		// 현재 입력된 데이터 가져오기 -> 읽어왔던 값과 비교해서 CRUD중 어떤 상태인지 넣기
+		//			새로운 값이다 -> C / 기존 값이다 -> R(기본 값이므로 따로 처리X) / 기존과 다르다 -> U / 삭제된 값이다 -> D(하지망 D의 경우 삭제 버튼에서 처리하므로 생각X)
 		
-		// 각 데이터 가져오기
-		var recruitVo = {
-				name: $j("#name").val(),
-				birth: $j("#birth").val(),
-				gender: $j("#gender").val(),
-				phone: $j("#phone").val(),
-				email: $j("#email").val(),
-				addr: $j("#addr").val(),
-				location: $j("#location").val(),
-				workType: $j("#workType").val(),
-				submit: submit
-		}
-		var educationList = [];
-		if(educationCnt !== 0) {
-			$j("#educationList tr:gt(0)").each(function() {
-				
-				educationList.push({
-					schoolName: $j(this).find("input[name^='schoolName']").val(),
-					division: $j(this).find("select[name^='division']").val(),
-					startPeriod: $j(this).find("input[name^='eduStartPeriod']").val(),
-					endPeriod: $j(this).find("input[name^='eduEndPeriod']").val(),
-					major: $j(this).find("input[name^='major']").val(),
-					grade: $j(this).find("input[name^='grade']").val(),
-					location: $j(this).find("select[name^='edulocation']").val()	
-				});
-			});
-		}
+		syncListFromTable();	
 		
-		var careerList = [];
-		if(careerCnt !== 0) {
-			$j("#careerList tr:gt(0)").each(function() {
-		        careerList.push({
-		            compName: $j(this).find("input[name^='compName']").val(),
-		            location: $j(this).find("input[name^='carLocation']").val(),
-		        	startPeriod: $j(this).find("input[name^='carStartPeriod']").val(),
-		            endPeriod: $j(this).find("input[name^='carEndPeriod']").val(),
-		            task: $j(this).find("input[name^='task']").val()
-		        });
-			});
-		}
-		
-		var certificateList = [];
-		if(certificateCnt !== 0) {
-			$j("#certificateList tr:gt(0)").each(function() {
-		        certificateList.push({
-		            qualifiName: $j(this).find("input[name^='qualifiName']").val(),
-		            acquDate: $j(this).find("input[name^='acquDate']").val(),
-		            organizeName: $j(this).find("input[name^='organizeName']").val()
-		        });
-			});
+		if(!validationRecruitForm()) {
+			return;
 		}
 		
 		var sendData = {
-			"recruitVo": recruitVo,
-			"educationList": educationList,
-			"careerList": careerList,
-			"certificateList": certificateList
+			"recruitVo": toPayload(recruitVo),
+			"educationList": buildSubmitList(educationList).map(toPayload),
+			"careerList": buildSubmitList(careerList).map(toPayload),
+			"certificateList": buildSubmitList(certificateList).map(toPayload)
 		};
 		
 		$j.ajax({
@@ -522,343 +392,173 @@
 					}					
 					location.reload();	
 				}
-				else if(data.success === "N") {
+				else if(data.success === "NS") {
 					alert(data.message);
+					location.href = "/recruit/login.do";
+				}
+				
+				else if(data.success === "N") {
+					
+					var messages = [];
+					
+					if (data.message) messages.push(data.message);
+					if (Array.isArray(data.errorRecruitVo))			messages = messages.concat(data.errorRecruitVo);
+					if (Array.isArray(data.errorEducationList))		messages = messages.concat(data.errorEducationList);
+					if (Array.isArray(data.errorCareerList))		messages = messages.concat(data.errorCareerList);
+					if (Array.isArray(data.errorCertificateList))	messages = messages.concat(data.errorCertificateList);
+
+					alert(messages.join("\n"));
 				}
 				
 			},
 			error: function(jqXHR, textStatus, errorThrown) {
 			   	alert("실패");
 			}
-		})
-		
-		
+		});		
 	}
-	
-	function validationRecruitVo() {
-		// 이름
-		var nameVal = $j.trim($j("#name").val() || "");
-		if (nameVal === "") {
-			alert("이름을 입력해주세요");
-			$j("#name").focus();
-			return false;
-		}
-
-		// 생년월일
-		var birthVal = $j.trim($j("#birth").val() || "");
-		if (birthVal === "") {
-			alert("생년월일을 입력해주세요");
-			$j("#birth").focus();
-			return false;
-		}
-		var birthRegex = /^[0-9]{6}$/;
-		if (!birthRegex.test(birthVal)) {
-			alert("생년월일은 주민번호 앞자리 6개로 입력해주세요.");
-			$j("#birth").focus();
-			return false;
-		}
-
-		// 성별
-		var genderVal = $j("#gender").val();
-		if (genderVal === null || genderVal === "") {
-			alert("성별을 선택해주세요.");
-			$j("#gender").focus();
-			return false;
-		}
-
-		// 연락처
-		var phoneVal = $j.trim($j("#phone").val() || "");
-		if (phoneVal === "") {
-			alert("연락처를 입력해주세요");
-			$j("#phone").focus();
-			return false;
-		}
-		var phoneRegex = /^[0-9]{11}$/;
-		if (!phoneRegex.test(phoneVal)) {
-			alert("휴대폰번호는 -없이 숫자 11자리로 입력해주세요.");
-			$j("#phone").focus();
-			return false;
-		}
-
-		// email
-		var emailVal = $j.trim($j("#email").val() || "");
-		if (emailVal === "") {
-			alert("email을 입력해주세요");
-			$j("#email").focus();
-			return false;
-		}
-
-		// 주소
-		var addrVal = $j.trim($j("#addr").val() || "");
-		if (addrVal === "") {
-			alert("주소를 입력해주세요");
-			$j("#addr").focus();
-			return false;
-		}
-
-		// 희망근무지
-		var locationVal = $j("#location").val();
-		if (locationVal === null || locationVal === "") {
-			alert("희망근무지를 선택해주세요.");
-			$j("#location").focus();
-			return false;
-		}
-
-		// 근무형태
-		var workTypeVal = $j("#workType").val();
-		if (workTypeVal === null || workTypeVal === "") {
-			alert("근무형태를 선택해주세요.");
-			$j("#workType").focus();
-			return false;
-		}
-
-		return true;
-	}
-	
-	function validationEducationList() {
+	$j(document).ready(function(){
 		
-		var $rows = $j("#educationList tr:gt(0)");
-		
-		if($rows.length === 0) {
-			alert("학력 정보를 입력해주세요.");
-			return false;
-		}
-		
-		for(var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
-		
-		
-			var schoolNameVal = $j.trim($row.find("input[name^='schoolName']").val() || "");
-			var divisionVal = $row.find("select[name^='division']").val();
-			var startPeriodVal = $j.trim($row.find("input[name^='eduStartPeriod']").val() || "");
-			var startPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var endPeriodVal = $j.trim($row.find("input[name^='eduEndPeriod']").val() || "");
-			var endPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var majorVal = $j.trim($row.find("input[name^='major']").val() || "");
-			var gradeVal = $j.trim($row.find("input[name^='grade']").val() || "");
-			var locationVal = $row.find("select[name^='edulocation']").val();
-			
-			// 학교 이름
-			if (schoolNameVal === "") {
-				alert("학교 이름을 입력해주세요");
-				$row.find("input[name^='schoolName']").focus();
-				return false;
-			}
-			
-			// 구분
-			if(divisionVal === null || divisionVal === "") {
-				alert("구분을 선택해주세요")
-				$row.find("select[name^='division']").focus();
-				return false;
-			}
-			
-			// 입학
-			if(startPeriodVal === "") {
-				alert("입학일을 입력해주세요.")
-				$row.find("input[name^='eduStartPeriod']").focus();
-				return false;
-			}
-			
-			// 입학 형식
-			if(!startPeriodRegex.test(startPeriodVal)) {
-				alert("입학일은 0000.00 형식으로 입력해주세요.");
-				$row.find("input[name^='eduStartPeriod']").focus();
-				return false;
-			}
-			
-			// 졸업
-			if(endPeriodVal === "" && divisionVal !== "재학") {
-				alert("졸업(퇴학)일을 입력해주세요.")
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// 재학 & 졸업
-			if(endPeriodVal !== "" && divisionVal === "재학") {
-				alert("재학 중에는 졸업일을 입력할 수 없습니다.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// 졸업 형식
-			if(!endPeriodRegex.test(endPeriodVal) && divisionVal !== "재학") {
-				alert("졸업(퇴학)일은 0000.00 형식으로 입력해주세요.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// YYYY.MM -> YYYYMM 숫자로 변환 후 역전 여부 확인
-			var startYm = Number(startPeriodVal.replace(".", ""));
-			var endYm = Number(endPeriodVal.replace(".", ""));
-			if (startYm > endYm && divisionVal !== "재학") {
-				alert("졸업(퇴학)일은 입학일보다 빠를 수 없습니다.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			
-			// 전공
-			if(majorVal === "") {
-				alert("전공을 입력해주세요.");
-				$row.find("input[name^='major']").focus();
-				return false;
-			}
-			
-			// 학점
-			if(gradeVal === "") {
-				alert("학점을 입력해주세요.");
-				$row.find("input[name^='grade']").focus();
-				return false;
-			}
-			
-			// 지역
-			if(locationVal === "" || locationVal === null) {
-				alert("지역을 선택해주세요.");
-				$row.find("select[name^='edulocation']").focus();
-				return false;
-			}
-		}	
-		
-		return true;
-	}
-	function validationCareerList() {
-		var $rows = $j("#careerList tr:gt(0)");
-		
-		// 0개 허용
-		if($rows.length === 0) { return true; }
-		
-		// 0개가 아닌 경우
-		for(var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
-			
-			
-            var compNameVal = $j.trim($row.find("input[name^='compName']").val() || "");
-            var locationVal = $j.trim($row.find("input[name^='carLocation']").val() || "");
-        	var startPeriodVal = $j.trim($row.find("input[name^='carStartPeriod']").val() || "");
-            var endPeriodVal = $j.trim($row.find("input[name^='carEndPeriod']").val() || "");
-            var taskVal = $j.trim($row.find("input[name^='task']").val() || "");
+		$j.ajax({
+			url: "/recruit/mainContent.do",
+		    dataType: "json",
+			type: "POST",
+			contentType: "application/json",
+			success: function(data, textStatus, jqXHR) {
+				
+				if (data.success === "N") {
+					if(data.message){
+						alert(data.message);
+					}
+					location.href = "/recruit/login.do";
+					return;
+				}
+				
+				// 가져온 데이터를 적용하기				
+				var info = (data && data.recruit) ? data.recruit : data;
 
-            if(compNameVal === "" && 
-            		locationVal === "" && 
-            		startPeriodVal === "" && 
-            		endPeriodVal === "" && 
-            		taskVal === "") { continue; }
-            
-			var startPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var endPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
+				if (!info) {
+					alert("조회된 데이터가 없습니다.");
+					return;
+				}
 
-            // 회사 이름
-            if(compNameVal === "") {
-            	alert("회사이름을 입력해주세요.");
-            	$row.find("input[name^='compName']").focus();
-            	return false;
-            }
-            
-            // 근무 지역
-            if(locationVal === "") {
-            	alert("지역을 입력해주세요.");
-            	$row.find("input[name^='carLocation']").focus();
-            	return false;
-            }
-            
-            // 입사일
-        	if(startPeriodVal === "") {
-            	alert("입사일을 입력해주세요.");
-            	$row.find("input[name^='carStartPeriod']").focus();
-            	return false;
-            }
-        	
-            // 입사일 형식
-			if(!startPeriodRegex.test(startPeriodVal)) {
-				alert("입사일은 0000.00 형식으로 입력해주세요.");
-				$row.find("input[name^='carStartPeriod']").focus();
-				return false;
+				// 들어온 데이터만 업데이트
+				recruitVo = stampOriginal(info.recruitVo || recruitVo);
+				educationList = (Array.isArray(info.educationList) ? info.educationList : []).map(stampOriginal);
+				careerList = (Array.isArray(info.careerList) ? info.careerList : []).map(stampOriginal);
+				certificateList = (Array.isArray(info.certificateList) ? info.certificateList : []).map(stampOriginal);
+				
+				
+				var totalEducationPeriod = info.totalEducationPeriod != null ? info.totalEducationPeriod : "";
+				var totalCareerPeriod = info.totalCareerPeriod != null ? info.totalCareerPeriod : "";
+				var expectedSalary = info.expectedSalary != null ? info.expectedSalary : "";
+				
+				recruitSummary = {
+					totalEducationPeriod: totalEducationPeriod,
+					totalCareerPeriod: totalCareerPeriod,
+					expectedSalary: expectedSalary
+				};
+				
+				// 들어온 데이터를 바탕으로 페이지 업데이트
+				updatePage();
+			},
+			error: function() {
+				alert("실패");
 			}
-        	
-            // 퇴사일
-            if(endPeriodVal === "") {
-            	alert("퇴사일을 입력해주세요.");
-            	$row.find("input[name^='carEndPeriod']").focus();
-            	return false;
-            }
-            
-            // 퇴사일 형식
-			if(!endPeriodRegex.test(endPeriodVal)) {
-				alert("퇴사일은 0000.00 형식으로 입력해주세요.");
-				$row.find("input[name^='carEndPeriod']").focus();
-				return false;
-			}
-            
-			// YYYY.MM -> YYYYMM 숫자로 변환 후 역전 여부 확인
-			var startYm = Number(startPeriodVal.replace(".", ""));
-			var endYm = Number(endPeriodVal.replace(".", ""));
-			if (startYm > endYm) {
-				alert("퇴사일은 입사일보다 빠를 수 없습니다.");
-				$row.find("input[name^='carEndPeriod']").focus();
-				return false;
-			}
-            
-            // 직무
-            if(taskVal === "") {
-            	alert("직무를 입력해주세요.");
-            	$row.find("input[name^='task']").focus();
-            	return false;
-            }
-		}
-		
-		return true;
-	 
-	}
-	function validationCertificateList() {
-		var $rows = $j("#certificateList tr:gt(0)");
-		
-		if ($rows.length === 0) {return true;}
-		
-		for (var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
 			
-            var qualifiNameVal = $j.trim($row.find("input[name^='qualifiName']").val() || "");
-            var acquDateVal = $j.trim($row.find("input[name^='acquDate']").val() || "");
-            var organizeNameVal = $j.trim($row.find("input[name^='organizeName']").val() || "");
+		});
 
-            if(qualifiNameVal === "" && 
-            		acquDateVal === "" && 
-            		organizeNameVal === "" ) { continue; }
-            
-            var acquDateRegex = /^[0-9]{4}\.[0-9]{2}$/;
-
-			// 자격증명
-            if(qualifiNameVal === "") {
-            	alert("자격증명을 입력해주세요.");
-            	$row.find("input[name^='qualifiName']").focus();
-            	return false;
-            }
-            
-			// 취득일
-            if(acquDateVal === "") {
-            	alert("취득일을 입력해주세요.");
-            	$row.find("input[name^='acquDate']").focus();
-            	return false;
-            }
-            
-			// 취득일 형식
-            if(!acquDateRegex.test(acquDateVal)) {
-            	alert("취득일은 0000.00 형식으로 입력해주세요.");
-            	$row.find("input[name^='acquDate']").focus();
-				return false;
-            }
-            
-			// 발행처
-            if(organizeNameVal === "") {
-            	alert("발행처를 입력해주세요.");
-            	$row.find("input[name^='organizeName']").focus();
-            	return false;
-            }
-		}
+		// 학려 버튼
+		$j("#addEducation").on("click", function() {
+			withPreservedState(function() {
+				educationList.push(newEducation());
+			});
+		});
 		
-		return true;
-	}
-	
+		$j("#removeEducation").on("click", function() {
+			var checkedBoxes = $j("#educationList input[type='checkbox']:checked");
+			
+			if(checkedBoxes.length === 0) {
+				alert("삭제할 항목을 선택해 주세요.");
+				return;
+			}
+			
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = educationList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+		});
+		
+		//  경력 추가 버튼
+		$j("#addCareer").on("click", function() {
+			withPreservedState(function() {
+				careerList.push(newCareer());
+			});
+		});
+
+		// 경력 삭제 버튼
+		$j("#removeCareer").on("click", function() {
+		    var checkedBoxes = $j("#careerList input[type='checkbox']:checked");
+		    
+		    if (checkedBoxes.length === 0) {
+		        alert("삭제할 경력 항목을 선택해 주세요.");
+		        return;
+		    }
+			
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = careerList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+
+			
+		});
+		
+		
+		$j("#addCertificate").on("click", function() {
+			withPreservedState(function() {
+				certificateList.push(newCertificate());
+			});
+		});
+
+		// 경력 삭제 버튼
+		$j("#removeCertificate").on("click", function() {
+		    var checkedBoxes = $j("#certificateList input[type='checkbox']:checked");
+		    
+		    if (checkedBoxes.length === 0) {
+		        alert("삭제할 경력 항목을 선택해 주세요.");
+		        return;
+		    }
+
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = certificateList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+		});
+		
+		
+		
+		// 저장 버튼
+		$j("#saveBtn").on("click", function() {
+			
+			submit = "N";
+			sendRecruit();
+		});
+		
+		// 제출 버튼
+		$j("#submitBtn").on("click", function() {
+			
+			submit = "Y";
+			sendRecruit();
+		});
+	});
 
 </script>
 <body>
@@ -927,7 +627,20 @@
 				</td>
 			</tr>
 		</table>
-		
+		<table id="recruitSummary" border="1" align="center" style="display:none;">
+			<tr>
+				<td align="center" width="181">학력사항</td>
+				<td align="center" width="181">경력사항</td>
+				<td align="center" width="181">희망연봉</td>
+				<td align="center" width="181">희망근무지/근무형태</td>
+			</tr>		
+			<tr>
+				<td id = "educationSummary"></td>
+				<td id = "careerSummary"></td>
+				<td id = "expectedSalary"></td>
+				<td><span id="locationSummary"></span><br><span id="workTypeSummary"></span></td>
+			</tr>
+		</table>
 		<div class="education">
 			<h2>학력</h2>
 			<div align="right">
@@ -944,48 +657,7 @@
 					<td align="center" width="181">전공</td>
 					<td align="center" width="181">학점</td>
 				</tr>
-				<tr>
-					<td><input type="checkbox" id="education_1"></td>
-					<td>
-						<input type="text" id="eduStartPeriod_1" name="eduStartPeriod_1"><br>
-						~<br>
-						<input type="text" id="eduEndPeriod_1" name="eduEndPeriod_1">
-						
-					</td>
-					<td align="center">
-						<select id="division_1" name="division_1">
-							<option value="">미선택</option>
-							<option value="졸업">졸업</option>
-							<option value="재학">재학</option>
-							<option value="중퇴">중퇴</option>
-						</select>
-					</td>
-					<td>
-						<input id="schoolName_1" name="schoolName_1" type="text">
-						<select id="edulocation_1" name="edulocation_1">
-							<option value="">미선택</option>
-							<option value="서울">서울</option>
-							<option value="경기">경기</option>
-							<option value="인천">인천</option>
-							<option value="부산">부산</option>
-							<option value="대구">대구</option>
-							<option value="광주">광주</option>
-							<option value="대전">대전</option>
-							<option value="울산">울산</option>
-							<option value="세종">세종</option>
-							<option value="강원">강원</option>
-							<option value="충북">충북</option>
-							<option value="충남">충남</option>
-							<option value="전북">전북</option>
-							<option value="전남">전남</option>
-							<option value="경북">경북</option>
-							<option value="경남">경남</option>
-							<option value="제주">제주</option>
-						</select>
-					</td>
-					<td><input id="major_1" name="major_1" type="text"></td>
-					<td><input id="grade_1" name="grade_1" type="text"></td>
-				</tr>
+
 			</table>
 		</div>
 	
@@ -1004,17 +676,6 @@
 					<td align="center" width="181">부서/직급/직책</td>
 					<td align="center" width="181">지역</td>
 				</tr>
-				<tr>
-		            <td><input id="career_1" type="checkbox"></td>
-		            <td>
-		                <input type="text" id="carStartPeriod_1" name="carStartPeriod_1"><br>
-		                ~<br>
-		                <input type="text" id="carEndPeriod_1" name="carEndPeriod_1">
-		            </td>
-		            <td><input type="text" id="compName_1" name="compName_1"></td>
-		            <td><input type="text" id="task_1" name="task_1"></td>
-		            <td><input type="text" id="carLocation_1" name="carLocation_1"></td>
-		        </tr>
 			</table>
 		</div>
 	
@@ -1032,12 +693,6 @@
 					<td align="center" width="181">취득일</td>
 					<td align="center" width="181">발행처</td>
 				</tr>
-				<tr>
-		        	<td><input id="certificate_1" type="checkbox"></td>
-		            <td><input id="qualifiName_1" name="qualifiName_1" type="text"></td>
-		            <td><input id="acquDate_1" name="acquDate_1" type="text"></td>
-		            <td><input id="organizeName_1" name="organizeName_1" type="text"></td>
-		        </tr>
 			</table>
 		</div>
 	</td></tr></table>

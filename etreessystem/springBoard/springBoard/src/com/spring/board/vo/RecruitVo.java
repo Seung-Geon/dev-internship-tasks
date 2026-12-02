@@ -13,6 +13,7 @@ public class RecruitVo {
 	private String location;	// 희망근무지
 	private String workType;	// 근무형태
 	private String submit;		// 제출여부
+	private String status = "R";
 	
 	public String getSeq() {
 		return seq;
@@ -74,6 +75,13 @@ public class RecruitVo {
 	public void setSubmit(String submit) {
 		this.submit = submit;
 	}
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
+	}
+	
 	
 	@Override
 	public boolean equals(Object o) {
@@ -96,6 +104,6 @@ public class RecruitVo {
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(name, birth, gender, phone, email, addr, location, workType);
+		return Objects.hash(name, birth, gender, phone, email, addr, location, workType, submit);
 	}
 }

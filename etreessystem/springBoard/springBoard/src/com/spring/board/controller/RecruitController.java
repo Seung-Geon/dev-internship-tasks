@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import javax.servlet.http.HttpSession;
 
@@ -41,7 +42,7 @@ public class RecruitController {
 		return "recruit/recruitLogin";
 	}
 	
-	@RequestMapping(value = "/recruit/recruitSession.do", method = RequestMethod.POST)
+	@RequestMapping(value = "/recruit/recruitSession.do", method = RequestMethod.POST, produces = "application/json; charset=EUC-KR")
 	@ResponseBody
 	public String recruitSave(Locale locale, Model model, 
 			@RequestBody RecruitVo recruitVo, HttpSession session) throws Exception {
@@ -50,16 +51,24 @@ public class RecruitController {
 		Map<String, Object> result = new HashMap<>();
 		CommonUtil commonUtil = new CommonUtil();
 		
-	    // 필요한 검증/조회 후 세션에 저장
-	    session.setAttribute("loginName", recruitVo.getName());
-	    session.setAttribute("loginPhone", recruitVo.getPhone());
+		String name = recruitVo.getName();
+		String phone = recruitVo.getPhone();
+		
+		if(!recruitService.selectSamePhone(name, phone)) {
+			result.put("success", "N");
+			result.put("message", "이미 등록된 전화번호입니다.");
+		} else {
+		    // 필요한 검증/조회 후 세션에 저장
+		    session.setAttribute("loginName", recruitVo.getName());
+		    session.setAttribute("loginPhone", recruitVo.getPhone());
 
-	    result.put("success", "Y");
-	    String callbackMsg = commonUtil.getJsonCallBackString(" ", result);
+		    result.put("success", "Y");	
+		}
+		
+		
+		String callbackMsg = commonUtil.getJsonCallBackString(" ", result);
 	    
-	    //System.out.println("callbackMsg::"+callbackMsg);
-	    //System.out.println("name: " + session.getAttribute("loginName"));
-	    //System.out.println("phone: " + session.getAttribute("loginPhone"));
+	    System.out.println("callbackMsg::"+callbackMsg);
 	    
 	    
 	    return callbackMsg;
@@ -71,7 +80,7 @@ public class RecruitController {
 		String name = (String) session.getAttribute("loginName");
 		String phone = (String) session.getAttribute("loginPhone");
 		
-		if(name == "" || name == null || phone == "" || phone == null) {
+		if("".equals(name) || name == null || "".equals(phone)|| phone == null) {
 			return "redirect:/recruit/login.do";
 		}
 		return "recruit/recruitMain";
@@ -95,7 +104,7 @@ public class RecruitController {
 			RecruitVo recruitVo = new RecruitVo();
 			recruitVo.setName(name);
 			recruitVo.setPhone(phone);
-
+			
 			RecruitMainVo recruit = recruitService.selectMainPage(recruitVo);
 		
 			result.put("success", "Y");
@@ -115,15 +124,38 @@ public class RecruitController {
 		Map<String, Object> result = new HashMap<>();
 		CommonUtil commonUtil = new CommonUtil();
 		
-		String name = (String) session.getAttribute("loginName");
-		String phone = (String) session.getAttribute("loginPhone");
+		String loginName = (String) session.getAttribute("loginName");
+		String loginPhone = (String) session.getAttribute("loginPhone");
 		
-
-		result = recruitService.saveRecruit(recruit);
+		if(loginName == null || loginName.isBlank() || loginPhone == null || loginPhone.isBlank()) {
+			result.put("success", "NS");
+			result.put("message", "로그인 세션이 없습니다.");
+		}
 		
-
-		session.setAttribute("loginName", name);
-		session.setAttribute("loginPhone", phone);
+		String name = recruit.getRecruitVo().getName();
+		String phone = recruit.getRecruitVo().getPhone().replace("-","");
+		loginPhone = loginPhone.replace("-","");
+		
+		if(Objects.equals(name, loginName) && Objects.equals(phone, loginPhone)) {
+			result = recruitService.saveRecruit(recruit);
+			
+			session.setAttribute("loginPhone", recruit.getRecruitVo().getPhone());
+			
+			System.out.println(name);
+			System.out.println(phone);
+			System.out.println(loginPhone);
+		} else {
+			
+			System.out.println(name);
+			System.out.println(phone);
+			System.out.println(loginPhone);
+			
+			result.put("success", "NS");
+			result.put("message", "로그인한 이름/연락처와 인적사항의 이름/연락처가 다릅니다.");
+			
+			session.removeAttribute("loginName");
+			session.removeAttribute("loginPhone");
+		}
 		
 	    String callbackMsg = commonUtil.getJsonCallBackString(" ", result);
 	    

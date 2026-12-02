@@ -11,4 +11,6 @@ public interface RecruitService {
 
 	Map<String, Object> saveRecruit(RecruitMainVo recruit);
 
+	boolean selectSamePhone(String name, String phone);
+
 }

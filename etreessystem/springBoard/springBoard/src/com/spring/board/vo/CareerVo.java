@@ -9,6 +9,7 @@ public class CareerVo {
 	private String endPeriod;	// 퇴사일
 	private String task;		// 직무
 	private String salary;		// 연봉
+	private String status = "R";
 	
 	public String getCarSeq() {
 		return carSeq;
@@ -57,6 +58,12 @@ public class CareerVo {
 	}
 	public void setSalary(String salary) {
 		this.salary = salary;
+	}
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
 	}
 	
 	

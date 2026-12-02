@@ -10,6 +10,7 @@ public class EducationVo {
 	private String major;			// 전공
 	private String grade;			// 학점
 	private String location;		// 소재지
+	private String status = "R";
 	
 	public String getEduSeq() {
 		return eduSeq;
@@ -65,4 +66,11 @@ public class EducationVo {
 	public void setLocation(String location) {
 		this.location = location;
 	}
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
+	}
+	
 }

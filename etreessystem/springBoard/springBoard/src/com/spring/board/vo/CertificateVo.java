@@ -7,6 +7,7 @@ public class CertificateVo {
 	private String qualifiName;	// 자격증 이름
 	private String acquDate;	// 취득일
 	private String organizeName;// 발급 기관명
+	private String status = "R";
 	
 	public String getCertSeq() {
 		return certSeq;
@@ -37,6 +38,12 @@ public class CertificateVo {
 	}
 	public void setOrganizeName(String organizeName) {
 		this.organizeName = organizeName;
+	}
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
 	}
 	
 	

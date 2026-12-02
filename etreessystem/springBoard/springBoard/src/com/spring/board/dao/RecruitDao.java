@@ -17,19 +17,29 @@ public interface RecruitDao {
 
 	List<CertificateVo> selectCertificateList(String seq);
 
+	RecruitVo selectRecruitByPhone(String phone);
+
 	int insertRecruit(RecruitVo recruitVo);
 
 	int updateRecruit(RecruitVo recruitVo);
 
-	int deleteEducationList(String seq);
+	int deleteEducationList(List<EducationVo> educationDeleteList);
 
-	int deleteCareerList(String seq);
+	int insertEducationList(List<EducationVo> educationInsertList);
 
-	int deleteCertificateList(String seq);
+	int updateEducationList(List<EducationVo> educationUpdateList);
 
-	int insertEducationList(List<EducationVo> educationList);
+	int deleteCareerList(List<CareerVo> careerDeleteList);
 
-	int insertCareerList(List<CareerVo> careerList);
+	int insertCareerList(List<CareerVo> careerInsertList);
 
-	int insertCertificateList(List<CertificateVo> certificateList);
+	int updateCareerList(List<CareerVo> careerUpdateList);
+
+	int deleteCertificateList(List<CertificateVo> certificateDeleteList);
+
+	int insertCertificateList(List<CertificateVo> certificateInsertList);
+
+	int updateCertificateList(List<CertificateVo> certificateUpdateList);
+	
+	
 }

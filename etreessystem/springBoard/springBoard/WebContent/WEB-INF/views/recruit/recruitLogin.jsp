@@ -25,10 +25,10 @@
 			
 			var nameVal = $j("#name").val();
 			var phoneVal = $j("#phone").val();
-			var phoneRegex = /^[0-9]{11}$/;
+			var phoneRegex = /^\d{3}-?\d{4}-?\d{4}$/;
 			
 			if (!phoneRegex.test(phoneVal)) {
-				alert("휴대폰번호는 -없이 숫자 11자리로 입력해주세요.");
+				alert("휴대폰번호는 '01012345678' 또는 '010-1234-5678'로 입력해주세요.");
 				$j("#phone").focus();
 				return false;
 			}
@@ -45,8 +45,14 @@
 				}),
 				success: function(data, textStatus, jqXHR) {
 					
-					console.log("이름, 전화번호 세션 저장")
-					location.href="/recruit/main.do"
+					if (data.success === "Y") {
+						console.log("이름, 전화번호 세션 저장")
+						location.href="/recruit/main.do"
+					} else {
+						alert(data.message);
+					}
+					
+					
 				},
 				error: function(jqXHR, textStatus, errorThrown) {
 			    	alert("실패");

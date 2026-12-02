@@ -78,7 +78,7 @@
 		 WHERE SEQ = #{value}
 	</select>
 	
-	<select id="careerList" parameterType="com.spring.board.vo.RecruitVo" resultMap="careerVo">
+	<select id="careerList" parameterType="java.lang.String" resultMap="careerVo">
 		SELECT
 		       CAR_SEQ
 		     , SEQ
@@ -92,7 +92,7 @@
 		 WHERE SEQ = #{value}
 	</select>
 	
-	<select id="certificateList" parameterType="com.spring.board.vo.RecruitVo" resultMap="certificateVo">
+	<select id="certificateList" parameterType="java.lang.String" resultMap="certificateVo">
 		SELECT
 		       CERT_SEQ
 		     , SEQ
@@ -103,6 +103,14 @@
 		 WHERE SEQ = #{value}
 	</select>
 	
+	<select id="selectOnebyPhone" parameterType="java.lang.String" resultMap="recruitVo">
+		SELECT
+		       NAME
+		  FROM RECRUIT
+		 WHERE PHONE = #{phone}
+	</select>
+	
+	<!-- 인적사항 -->
 	<insert id="insertRecruit" parameterType="com.spring.board.vo.RecruitVo">
 		INSERT INTO RECRUIT (SEQ
 		                   , NAME
@@ -114,8 +122,8 @@
 		                   , LOCATION
 		                   , WORK_TYPE
 		                   , SUBMIT)
-		 VALUES (
-		         (SELECT TO_NUMBER(NVL(MAX(SEQ), 0) + 1) FROM RECRUIT)
+		VALUES (
+		         (SELECT (NVL(MAX(TO_NUMBER(SEQ)), 0) + 1) FROM RECRUIT)
 		       , #{name}
 		       , #{birth}
 		       , #{gender}
@@ -128,7 +136,7 @@
 		       )
 	</insert>
 	
-	<update id="updateRecruit" parameterType = "com.spring.board.vo.RecruitVo">
+	<update id="updateRecruit" parameterType="com.spring.board.vo.RecruitVo">
 		UPDATE RECRUIT
 		   SET NAME = #{name}
 		     , BIRTH = #{birth}
@@ -142,23 +150,17 @@
 		 WHERE SEQ = #{seq}
 	</update>
 	
-	<delete id="deleteEducation" parameterType = "java.lang.String">
+	<!-- 학력 -->
+	<delete id="deleteEduList" parameterType="java.util.List">
 		DELETE EDUCATION
-		 WHERE SEQ = #{seq}
+		 WHERE EDU_SEQ IN 
+		<foreach collection="list" item="item" open="(" separator=", " close=")">
+			#{item.eduSeq, jdbcType=VARCHAR}
+		</foreach>
 	</delete>
-	
-	<delete id="deleteCareer" parameterType = "java.lang.String">
-		DELETE CAREER
-		 WHERE SEQ = #{seq}
-	</delete>
-	
-	<delete id="deleteCertificate" parameterType = "java.lang.String">
-		DELETE CERTIFICATE
-		 WHERE SEQ = #{seq}
-	</delete>
-	
-	<insert id="insertEducation" parameterType="java.util.List">
-	    INSERT INTO EDUCATION (
+
+	<insert id="insertEduList" parameterType="java.util.List">
+			INSERT INTO EDUCATION (
 	                            EDU_SEQ
 	                          , SEQ
 	                          , SCHOOL_NAME
@@ -169,33 +171,57 @@
 	                          , GRADE
 	                          , LOCATION
 	                          )
-	    SELECT
-	           (SELECT NVL(MAX(EDU_SEQ), 0) FROM EDUCATION) + ROWNUM AS EDU_SEQ
-	         , A.SEQ
-	         , A.SCHOOL_NAME
-	         , A.DIVISION
-	         , A.START_PERIOD
-	         , A.END_PERIOD
-	         , A.MAJOR
-	         , A.GRADE
-	         , A.LOCATION
-	      FROM (
-	             <foreach collection="list" item="education" separator="UNION ALL">
-	                 SELECT
-	                        #{education.seq,         jdbcType=VARCHAR} AS SEQ
-	                      , #{education.schoolName,  jdbcType=VARCHAR} AS SCHOOL_NAME
-	                      , #{education.division,    jdbcType=VARCHAR} AS DIVISION
-	                      , #{education.startPeriod, jdbcType=VARCHAR} AS START_PERIOD
-	                      , #{education.endPeriod,   jdbcType=VARCHAR} AS END_PERIOD
-	                      , #{education.major,       jdbcType=VARCHAR} AS MAJOR
-	                      , #{education.grade,       jdbcType=VARCHAR} AS GRADE
-	                      , #{education.location,    jdbcType=VARCHAR} AS LOCATION
-	                   FROM DUAL
-	             </foreach>
-	           ) A
+		SELECT 
+		       (SELECT NVL(MAX(TO_NUMBER(EDU_SEQ)),0) FROM EDUCATION WHERE SEQ = A.SEQ) + ROWNUM AS EDU_SEQ
+		     , A.SEQ
+		     , A.SCHOOL_NAME
+		     , A.DIVISION
+		     , A.START_PERIOD
+		     , A.END_PERIOD
+		     , A.MAJOR
+		     , A.GRADE
+		     , A.LOCATION
+		  FROM (
+		<foreach collection="list" item="item" separator="UNION ALL">
+			SELECT
+				   #{item.seq, 			jdbcType=VARCHAR} AS SEQ
+				 , #{item.schoolName, 	jdbcType=VARCHAR} as SCHOOL_NAME
+				 , #{item.division, 	jdbcType=VARCHAR} as DIVISION
+				 , #{item.startPeriod, 	jdbcType=VARCHAR} as START_PERIOD
+				 , #{item.endPeriod, 	jdbcType=VARCHAR} as END_PERIOD
+				 , #{item.major, 		jdbcType=VARCHAR} as MAJOR
+				 , #{item.grade, 		jdbcType=VARCHAR} as grade
+				 , #{item.location, 	jdbcType=VARCHAR} as LOCATION
+			  FROM DUAL
+		</foreach>
+		       ) A
 	</insert>
+
+	<update id="updateEduList" parameterType="java.util.List">
+		<foreach collection="list" item="item" open="DECLARE BEGIN" separator=";" close="; END;">
+			UPDATE EDUCATION
+			   SET 
+	               SCHOOL_NAME 	= #{item.schoolName, 	jdbcType=VARCHAR}
+	             , DIVISION 	= #{item.division, 		jdbcType=VARCHAR}
+	             , START_PERIOD = #{item.startPeriod, 	jdbcType=VARCHAR}
+	             , END_PERIOD 	= #{item.endPeriod, 	jdbcType=VARCHAR}
+	             , MAJOR 		= #{item.major, 		jdbcType=VARCHAR}
+	             , GRADE 		= #{item.grade, 		jdbcType=VARCHAR}
+	             , LOCATION 	= #{item.location, 		jdbcType=VARCHAR}
+			 WHERE EDU_SEQ 		= #{item.eduSeq, 		jdbcType=VARCHAR}
+		</foreach>	
+	</update>
 	
-	<insert id="insertCareer" parameterType = "java.util.List">
+	<!-- 경력 -->
+	<delete id="deleteCarList" parameterType="java.util.List">
+		DELETE CAREER
+		 WHERE CAR_SEQ IN
+		<foreach collection="list" item="item" open="(" separator=", " close=")">
+			#{item.carSeq, jdbcType=VARCHAR}
+		</foreach>
+	</delete>
+	
+	<insert id="insertCarList" parameterType="java.util.List">
 		INSERT INTO CAREER (
 		                     CAR_SEQ
 		                   , SEQ
@@ -206,7 +232,7 @@
 		                   , TASK
 		                   )
 		SELECT
-		       (SELECT NVL(MAX(CAR_SEQ), 0) FROM CAREER) + ROWNUM AS CAR_SEQ
+		       (SELECT NVL(MAX(TO_NUMBER(CAR_SEQ)), 0) FROM CAREER WHERE SEQ = A.SEQ) + ROWNUM AS CAR_SEQ
 		     , A.SEQ
 		     , A.COMP_NAME
 		     , A.LOCATION
@@ -214,20 +240,43 @@
 		     , A.END_PERIOD
 		     , A.TASK
 		  FROM (
-			   <foreach collection="list" item="career" separator="UNION ALL">
-	        		SELECT
-	                       #{career.seq,         jdbcType=VARCHAR} AS SEQ
-	                     , #{career.compName,    jdbcType=VARCHAR} AS COMP_NAME
-	                     , #{career.location,    jdbcType=VARCHAR} AS LOCATION
-	                     , #{career.startPeriod, jdbcType=VARCHAR} AS START_PERIOD
-	                     , #{career.endPeriod,   jdbcType=VARCHAR} AS END_PERIOD
-	                     , #{career.task,        jdbcType=VARCHAR} AS TASK
-	                  FROM DUAL
-			   </foreach>
+		<foreach collection="list" item="career" separator="UNION ALL">
+	        SELECT
+	               #{career.seq,         jdbcType=VARCHAR} AS SEQ
+	             , #{career.compName,    jdbcType=VARCHAR} AS COMP_NAME
+	             , #{career.location,    jdbcType=VARCHAR} AS LOCATION
+	             , #{career.startPeriod, jdbcType=VARCHAR} AS START_PERIOD
+	             , #{career.endPeriod,   jdbcType=VARCHAR} AS END_PERIOD
+	             , #{career.task,        jdbcType=VARCHAR} AS TASK
+	          FROM DUAL
+		</foreach>
 	           ) A
 	</insert>
 	
-	<insert id="insertCertificate" parameterType = "java.util.List">
+	<update id="updateCarList" parameterType="java.util.List">
+		<foreach collection="list" item="item" open="DECLARE BEGIN" separator=";" close="; END;">
+			UPDATE CAREER
+			   SET 
+		           COMP_NAME	= #{item.compName, 		jdbcType=VARCHAR}
+		         , LOCATION		= #{item.location, 		jdbcType=VARCHAR}
+		         , START_PERIOD	= #{item.startPeriod, 	jdbcType=VARCHAR}
+		         , END_PERIOD	= #{item.endPeriod, 	jdbcType=VARCHAR}
+		         , TASK			= #{item.task, 			jdbcType=VARCHAR}
+			 WHERE CAR_SEQ 		= #{item.carSeq, 		jdbcType=VARCHAR}
+		</foreach>
+	</update>
+	
+	<!-- 자격증 -->
+	<delete id="deleteCertList" parameterType="java.util.List">
+		DELETE CERTIFICATE
+		 WHERE CERT_SEQ IN
+		<foreach collection="list" item="item" open="(" separator=", " close=")">
+			#{item.certSeq, jdbcType=VARCHAR}
+		</foreach>
+	</delete>
+
+		
+	<insert id="insertCertList" parameterType="java.util.List">
 		INSERT INTO CERTIFICATE (
 		                          CERT_SEQ
 		                        , SEQ
@@ -236,22 +285,31 @@
 		                        , ORGANIZE_NAME
 		                        )
 		SELECT
-		       (SELECT NVL(MAX(CERT_SEQ), 0) FROM CERTIFICATE) + ROWNUM AS CERT_SEQ
+		       (SELECT NVL(MAX(TO_NUMBER(CERT_SEQ)), 0) FROM CERTIFICATE WHERE SEQ = A.SEQ) + ROWNUM AS CERT_SEQ
 		     , A.SEQ
 		     , A.QUALIFI_NAME
 		     , A.ACQU_DATE
 		     , A.ORGANIZE_NAME
 		  FROM (
-			<foreach collection="list" item="certificate" separator="UNION ALL">
-	        		SELECT
-	                       #{certificate.seq,            jdbcType=VARCHAR} AS SEQ
-	                     , #{certificate.qualifiName,    jdbcType=VARCHAR} AS QUALIFI_NAME
-	                     , #{certificate.acquDate,       jdbcType=VARCHAR} AS ACQU_DATE
-	                     , #{certificate.organizeName,   jdbcType=VARCHAR} AS ORGANIZE_NAME
-	                  FROM DUAL
-			</foreach>
+		<foreach collection="list" item="certificate" separator="UNION ALL">
+	        SELECT
+	               #{certificate.seq,            jdbcType=VARCHAR} AS SEQ
+	             , #{certificate.qualifiName,    jdbcType=VARCHAR} AS QUALIFI_NAME
+	             , #{certificate.acquDate,       jdbcType=VARCHAR} AS ACQU_DATE
+	             , #{certificate.organizeName,   jdbcType=VARCHAR} AS ORGANIZE_NAME
+	          FROM DUAL
+		</foreach>
 	           ) A
 	</insert>
 	
-	
+	<update id="updateCertList" parameterType="java.util.List">
+		<foreach collection="list" item="item" open="DECLARE BEGIN" separator=";" close="; END;">
+			UPDATE CERTIFICATE
+			   SET 
+		           QUALIFI_NAME		= #{item.qualifiName, 	jdbcType=VARCHAR}
+		         , ACQU_DATE		= #{item.acquDate, 		jdbcType=VARCHAR}
+		         , ORGANIZE_NAME	= #{item.organizeName, 	jdbcType=VARCHAR}
+			 WHERE CERT_SEQ 		= #{item.certSeq, 		jdbcType=VARCHAR}
+		</foreach>
+	</update>
 </mapper>
