@@ -6,504 +6,374 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=EUC-KR">
 <title>recruitMain</title>
+
+
+<script type="text/javascript" charset="UTF-8" src="${pageContext.request.contextPath}/resources/js/recruit-validation.js"></script>
+<script type="text/javascript" charset="UTF-8" src="${pageContext.request.contextPath}/resources/js/recruit-form.js"></script>
 </head>
+
 <script type="text/javascript">
 
-	var submit;	// Á¦Ãâ ¿©ºÎ
-	var educationCnt = 1;
-	var careerCnt = 1;
-	var certificateCnt = 1;
+	var submit;	// ì œì¶œ ì—¬ë¶€
 	
-	$j(document).ready(function(){
-		
-		$j.ajax({
-			url: "/recruit/mainContent.do",
-		    dataType: "json",
-			type: "POST",
-			contentType: "application/json",
-			success: function(data, textStatus, jqXHR) {
-				
-				if (data.success === "N") {
-					location.href = "/recruit/login.do";
-				}
-				
-				// °¡Á®¿Â µ¥ÀÌÅÍ¸¦ Àû¿ëÇÏ±â				
-				var info = (data && data.recruit) ? data.recruit : data;
-
-				if (!info) {
-					alert("Á¶È¸µÈ µ¥ÀÌÅÍ°¡ ¾ø½À´Ï´Ù.");
-					return;
-				}
-
-				var recruitVo = info.recruitVo;
-				var educationList = info.educationList;
-				var	careerList = info.careerList;
-				var certificateList = info.certificateList;
-				
-				if(recruitVo !== undefined && recruitVo !== null) {
-					// 1) °³ÀÎ ½Å»ó Ã¤¿ì±â 
-					if (recruitVo.name !== undefined && recruitVo.name !== null) {
-						$j("#name").val(recruitVo.name);
-						$j("#name").prop("readonly", true);
-					}
-			
-					if (recruitVo.birth !== undefined && recruitVo.birth !== null) {
-						$j("#birth").val(recruitVo.birth)
-					}		
-			
-					if (recruitVo.gender !== undefined && recruitVo.gender !== null) {
-						$j("#gender").val(recruitVo.gender);
-					}
+	var recruitVo = {
+			seq:		"",
+			name: 		"",
+			birth: 		"",
+			gender: 	"",
+			phone: 		"",
+			email: 		"",
+			addr: 		"",
+			location: 	"",
+			workType: 	"",
+			submit: 	"",
+			status: 	"",
+			_original:	{}
+	};
 	
-					if (recruitVo.phone !== undefined && recruitVo.phone !== null) {
-						$j("#phone").val(recruitVo.phone);
-						$j("#phone").prop("readonly", true);
-					}
-					
-					if (recruitVo.email !== undefined && recruitVo.email !== null) {
-						$j("#email").val(recruitVo.email);
-					}
-					
-					if (recruitVo.addr !== undefined && recruitVo.addr !== null) {
-						$j("#addr").val(recruitVo.addr);
-					}
-					
-					if (recruitVo.location !== undefined && recruitVo.location !== null) {
-						$j("#location").val(recruitVo.location);
-					}
-					
-					if (recruitVo.workType !== undefined && recruitVo.workType !== null) {
-						$j("#workType").val(recruitVo.workType);
-					}
-					
-					submit = recruitVo.submit;
-				}
-				// 2) ÇĞ·Â Ã¤¿ì±â
-				if (Array.isArray(educationList) && educationList.length > 0) {
-					
-					$j("#educationList tr:gt(0)").remove();
-					
-					educationCnt = 0;
-					
-					educationList.forEach(function(item) {
-						
-						educationCnt += 1;
-						
-						var startPeriod  = item.startPeriod  || "";
-						var endPeriod = item.endPeriod || "";
-						var schoolName = item.schoolName || "";
-						var major = item.major || "";
-						var grade = item.grade || "";
-						
-						var newHtml = 
-				            '<tr>' +
-			                '<td><input type="checkbox" id="education_' + educationCnt + '"></td>' +
-			                '<td>' +
-			                    '<input type="text" id="eduStartPeriod_' + educationCnt + '" name="eduStartPeriod_' + educationCnt + '" value="' + startPeriod + '"><br>' +
-			                    '~<br>' +
-			                    '<input type="text" id="eduEndPeriod_' + educationCnt + '" name="eduEndPeriod_' + educationCnt + '" value="' + endPeriod + '">' +
-			                '</td>' +
-			                '<td align="center">' +
-			                    '<select id="division_' + educationCnt + '" name="division_' + educationCnt + '">' +
-				                    '<option value="">¹Ì¼±ÅÃ</option>' +
-			                    	'<option value="Á¹¾÷"' + (item.division === 'Á¹¾÷' ? ' selected' : '') + '>Á¹¾÷</option>' +
-			                        '<option value="ÀçÇĞ"' + (item.division === 'ÀçÇĞ' ? ' selected' : '') + '>ÀçÇĞ</option>' +
-			                        '<option value="ÁßÅğ"' + (item.division === 'ÁßÅğ' ? ' selected' : '') + '>ÁßÅğ</option>' +
-			                    '</select>' +
-			                '</td>' +
-			                '<td>' +
-			                    '<input id="schoolName_' + educationCnt + '" name="schoolName_' + educationCnt + '" type="text" value="' + schoolName + '"> ' +
-			                    '<select id="edulocation_' + educationCnt + '" name="edulocation_' + educationCnt + '">' +
-			                        '<option value="">¹Ì¼±ÅÃ</option>' +
-			                    	'<option value="¼­¿ï">¼­¿ï</option>' +
-			                        '<option value="°æ±â">°æ±â</option>' +
-			                        '<option value="ÀÎÃµ">ÀÎÃµ</option>' +
-			                        '<option value="ºÎ»ê">ºÎ»ê</option>' +
-			                        '<option value="´ë±¸">´ë±¸</option>' +
-			                        '<option value="±¤ÁÖ">±¤ÁÖ</option>' +
-			                        '<option value="´ëÀü">´ëÀü</option>' +
-			                        '<option value="¿ï»ê">¿ï»ê</option>' +
-			                        '<option value="¼¼Á¾">¼¼Á¾</option>' +
-			                        '<option value="°­¿ø">°­¿ø</option>' +
-			                        '<option value="ÃæºÏ">ÃæºÏ</option>' +
-			                        '<option value="Ãæ³²">Ãæ³²</option>' +
-			                        '<option value="ÀüºÏ">ÀüºÏ</option>' +
-			                        '<option value="Àü³²">Àü³²</option>' +
-			                        '<option value="°æºÏ">°æºÏ</option>' +
-			                        '<option value="°æ³²">°æ³²</option>' +
-			                        '<option value="Á¦ÁÖ">Á¦ÁÖ</option>' +
-			                    '</select>' +
-			                '</td>' +
-			                '<td><input id="major_' + educationCnt + '" name="major_' + educationCnt + '" type="text" value="' + major + '"></td>' +
-			                '<td><input id="grade_' + educationCnt + '" name="grade_' + educationCnt + '" type="text" value="' + grade + '"></td>' +
-			            '</tr>';
-			            
-			        	$j("#educationList").append(newHtml);
-			        
-			        	if (item.location) {
-			           		$j("#edulocation_" + educationCnt).val(item.location);
-			        	}
-						
-					});
-				}
-				// 3) °æ·Â Ã¤¿ì±â
-				if (Array.isArray(careerList) && careerList.length > 0) {
-					
-					$j("#careerList tr:gt(0)").remove();
-					
-					careerCnt = 0;
-					
-					careerList.forEach(function(item) {
-						careerCnt += 1;
-						
-						var carStartPeriod = item.startPeriod || "";
-						var carEndPeriod = item.endPeriod || "";
-						var compName = item.compName || "";
-						var task = item.task || "";
-						var carLocation = item.location || "";
-						
-						var newHtml =
-				            '<tr>' +
-			                '<td><input id="career_' + careerCnt + '" type="checkbox"></td>' +
-			                '<td>' +
-			                    '<input type="text" id="carStartPeriod_' + careerCnt + '" name="carStartPeriod_' + careerCnt + '" value="' + carStartPeriod + '"><br>' +
-			                    '~<br>' +
-			                    '<input type="text" id="carEndPeriod_' + careerCnt + '" name="carEndPeriod_' + careerCnt + '" value="' + carEndPeriod + '">' +
-			                '</td>' +
-			                '<td><input type="text" id="compName_' + careerCnt + '" name="compName_' + careerCnt + '" value="' + compName + '"></td>' +
-			                '<td><input type="text" id="task_' + careerCnt + '" name="task_' + careerCnt + '" value="' + task + '"></td>' +
-			                '<td><input type="text" id="carLocation_' + careerCnt + '" name="carLocation_' + careerCnt + '" value="' + carLocation + '"></td>' +
-			            '</tr>';
-			            
-				        $j("#careerList").append(newHtml);
-					});				
-				}
-				
-				// 4) ÀÚ°İÁõ Ã¤¿ì±â
-				if (Array.isArray(certificateList) && certificateList.length > 0) {
-					$j("#certificateList tr:gt(0)").remove();
-					
-					certificateCnt = 0;
-					
-					certificateList.forEach(function(item) {
-						
-						certificateCnt += 1;
-						
-						var qualifiName = item.qualifiName || "";
-						var acquDate = item.acquDate || "";
-						var organizeName = item.organizeName || "";
-						
-						var newHtml =
-							
-				            '<tr>' +
-			                	'<td><input id="certificate_' + certificateCnt + '" type="checkbox"></td>' +
-			                	'<td><input id="qualifiName_' + certificateCnt + '" name="qualifiName_' + certificateCnt + '" type="text" value="' + qualifiName + '"></td>' +
-			                	'<td><input id="acquDate_' + certificateCnt + '" name="acquDate_' + certificateCnt + '" type="text" value="' + acquDate + '"></td>' +
-			                	'<td><input id="organizeName_' + certificateCnt + '" name="organizeName_' + certificateCnt + '" type="text" value="' + organizeName + '"></td>' +
-			            	'</tr>';
-			            
-			        	$j("#certificateList").append(newHtml);
-						
-					});	
-				}
-				
-				
-				if (submit === "Y") {
-					// ¸ğµç input ¿ä¼Ò¿¡ readonly Àû¿ë
-					// .prop("readonly", true)
-					// µå¶ø´Ù¿î ¶Ç´Â Ã¼Å©¹Ú½ºÀÇ °æ¿ì readonly°¡ ¾È¸ÔÈ÷¹Ç·Î disabled¸¦ »ç¿ë
-					// .prop("disabled", true)
-					
-					// 1. ÀÏ¹İ ÅØ½ºÆ® ÀÔ·ÂÃ¢¸¸ ÀĞ±â Àü¿ë(readonly)À¸·Î º¯°æ
-				    $j("input[type='text']").prop("readonly", true);
-				    
-				    // 2. µå·Ó´Ù¿î(select), Ã¼Å©¹Ú½º(input[type='checkbox']), ±×¸®°í Ãß°¡/»èÁ¦/ÀúÀå/Á¦Ãâ ¹öÆ° ºñÈ°¼ºÈ­
-				    $j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
-					
-				}
-			},
-			error: function() {
-				alert("½ÇÆĞ");
-			}
-			
-		});
+	// modelì—ì„œ ê³„ì‚°ë˜ì„œ ì˜¤ëŠ” ê°’ì´ë¯€ë¡œ ìŠ¤ëƒ…ìƒ· ë¶ˆí•„ìš”
+	var recruitSummary = {
+			totalEducationPeriod: "",
+			totalCareerPeriod: "",
+			expectedSalary: ""
+	};
 
-		// ÇĞ·Á ¹öÆ°
-		$j("#addEducation").on("click", function() {
-		    educationCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input type="checkbox" id="education_' + educationCnt + '"></td>' +
-		            '<td>' +
-		                '<input type="text" id="eduStartPeriod_' + educationCnt + '" name="eduStartPeriod_' + educationCnt + '"><br>' +
-		                '~<br>' +
-		                '<input type="text" id="eduEndPeriod_' + educationCnt + '" name="eduEndPeriod_' + educationCnt + '">' +
-		            '</td>' +
-		            '<td align="center">' +
-		                '<select id="division_' + educationCnt + '" name="division_' + educationCnt + '">' +
-		                    '<option value="">¹Ì¼±ÅÃ</option>' +
-		                	'<option value="Á¹¾÷">Á¹¾÷</option>' +
-		                    '<option value="ÀçÇĞ">ÀçÇĞ</option>' +
-		                    '<option value="ÁßÅğ">ÁßÅğ</option>' +
-		                '</select>' +
-		            '</td>' +
-		            '<td>' +
-		                '<input id="schoolName_' + educationCnt + '" name="schoolName_' + educationCnt + '" type="text"> ' +
-		                '<select id="edulocation_' + educationCnt + '" name="edulocation_' + educationCnt + '">' +
-	                    	'<option value="">¹Ì¼±ÅÃ</option>' +
-		                	'<option value="¼­¿ï">¼­¿ï</option>' +
-		                    '<option value="°æ±â">°æ±â</option>' +
-		                    '<option value="ÀÎÃµ">ÀÎÃµ</option>' +
-		                    '<option value="ºÎ»ê">ºÎ»ê</option>' +
-		                    '<option value="´ë±¸">´ë±¸</option>' +
-		                    '<option value="±¤ÁÖ">±¤ÁÖ</option>' +
-		                    '<option value="´ëÀü">´ëÀü</option>' +
-		                    '<option value="¿ï»ê">¿ï»ê</option>' +
-		                    '<option value="¼¼Á¾">¼¼Á¾</option>' +
-		                    '<option value="°­¿ø">°­¿ø</option>' +
-		                    '<option value="ÃæºÏ">ÃæºÏ</option>' +
-		                    '<option value="Ãæ³²">Ãæ³²</option>' +
-		                    '<option value="ÀüºÏ">ÀüºÏ</option>' +
-		                    '<option value="Àü³²">Àü³²</option>' +
-		                    '<option value="°æºÏ">°æºÏ</option>' +
-		                    '<option value="°æ³²">°æ³²</option>' +
-		                    '<option value="Á¦ÁÖ">Á¦ÁÖ</option>' +
-		                '</select>' +
-		            '</td>' +
-		            '<td><input id="major_' + educationCnt + '" name="major_' + educationCnt + '" type="text"></td>' +
-		            '<td><input id="grade_' + educationCnt + '" name="grade_' + educationCnt + '" type="text"></td>' +
-		        '</tr>';
-		        
-		    $j("#educationList").append(newHtml);
-		});
-		
-		$j("#removeEducation").on("click", function() {
-			var checkedBoxes = $j("#educationList input[type='checkbox']:checked");
-			
-			if(checkedBoxes.length === 0) {
-				alert("»èÁ¦ÇÒ Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
-				return;
-			}
-			
-			var totalRows = $j("#educationList tr").length -1;
-			if(totalRows - checkedBoxes.length < 1) {
-				alert("ÃÖ¼Ò 1°³ÀÇ ÇĞ·Â Á¤º¸´Â ³²°ÜµÎ¾î¾ß ÇÕ´Ï´Ù.");
-				return;
-			}
-			
-			checkedBoxes.closest("tr").remove();
-			
-			reindexEducation();
-		});
-		
-		//  °æ·Â Ãß°¡ ¹öÆ°
-		$j("#addCareer").on("click", function() {
-		    careerCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input id="career_' + careerCnt + '" type="checkbox"></td>' +
-		            '<td>' +
-		                '<input type="text" id="carStartPeriod_' + careerCnt + '" name="carStartPeriod_' + careerCnt + '"><br>' +
-		                '~<br>' +
-		                '<input type="text" id="carEndPeriod_' + careerCnt + '" name="carEndPeriod_' + careerCnt + '">' +
-		            '</td>' +
-		            '<td><input type="text" id="compName_' + careerCnt + '" name="compName_' + careerCnt + '"></td>' +
-		            '<td><input type="text" id="task_' + careerCnt + '" name="task_' + careerCnt + '"></td>' +
-		            '<td><input type="text" id="carLocation_' + careerCnt + '" name="carLocation_' + careerCnt + '"></td>' +
-		        '</tr>';
-		        
-		    $j("#careerList").append(newHtml);
-		});
-
-		// °æ·Â »èÁ¦ ¹öÆ°
-		$j("#removeCareer").on("click", function() {
-		    var checkedBoxes = $j("#careerList input[type='checkbox']:checked");
-		    
-		    if (checkedBoxes.length === 0) {
-		        alert("»èÁ¦ÇÒ °æ·Â Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
-		        return;
-		    }
-
-		    checkedBoxes.closest("tr").remove();
-		 	reindexCareer();
-		});
-		
-		
-		$j("#addCertificate").on("click", function() {
-		    certificateCnt += 1;
-		    
-		    var newHtml = 
-		        '<tr>' +
-		            '<td><input id="certificate_' + certificateCnt + '" type="checkbox"></td>' +
-		            '<td><input id="qualifiName_' + certificateCnt + '" name="qualifiName_' + certificateCnt + '" type="text"></td>' +
-		            '<td><input id="acquDate_' + certificateCnt + '" name="acquDate_' + certificateCnt + '" type="text"></td>' +
-		            '<td><input id="organizeName_' + certificateCnt + '" name="organizeName_' + certificateCnt + '" type="text"></td>' +
-		        '</tr>';
-		        
-		    $j("#certificateList").append(newHtml);
-		});
-
-		$j("#removeCertificate").on("click", function() {
-		    var checkedBoxes = $j("#certificateList input[type='checkbox']:checked");
-		    
-		    if (checkedBoxes.length === 0) {
-		        alert("»èÁ¦ÇÒ ÀÚ°İÁõ Ç×¸ñÀ» ¼±ÅÃÇØ ÁÖ¼¼¿ä.");
-		        return;
-		    }
-		    
-
-		    checkedBoxes.closest("tr").remove();
-		    reindexCertificate();
-		});
-
-		
-		
-		// ÀúÀå ¹öÆ°
-		$j("#saveBtn").on("click", function() {
-			
-			submit = "N";
-			sendRecruit();
-		});
-		
-		// Á¦Ãâ ¹öÆ°
-		$j("#submitBtn").on("click", function() {
-			
-			submit = "Y";
-			sendRecruit();
-		});
-	});
+	var educationList = [];
+	var careerList = [];
+	var certificateList = [];
 	
-	function reindexEducation() {
-	    // Çì´õ(Ã¹ ¹øÂ° tr)¸¦ Á¦¿ÜÇÑ ¸ğµç µ¥ÀÌÅÍ ÇàÀ» ¼øÈ¸
-	    $j("#educationList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1; // 1ºÎÅÍ ´Ù½Ã ½ÃÀÛ
-	        
-	        // ÇöÀç Çà(tr) ³»ºÎÀÇ ¸ğµç input, select ÅÂ±×ÀÇ id¿Í name ³¡ÀÚ¸® ¼ıÀÚ¸¦ ±³Ã¼
-	        $j(this).find("input, select").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // Àü¿ª Ä«¿îÆ® º¯¼öµµ ÇöÀç ³²Àº Çà °³¼ö·Î µ¿±âÈ­
-	    educationCnt = $j("#educationList tr:gt(0)").length;
+	function readRecruitForm() {
+	    return {
+	        name:     $j("#name").val(),
+	        birth:    $j("#birth").val(),
+	        gender:   $j("#gender").val(),
+	        phone:    $j("#phone").val(),
+	        email:    $j("#email").val(),
+	        addr:     $j("#addr").val(),
+	        location: $j("#location").val(),
+	        workType: $j("#workType").val(),
+	        submit:   submit
+	    };
 	}
 	
-	function reindexCareer() {
-	    $j("#careerList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1;
-	        
-	        $j(this).find("input").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // Ä«¿îÆ® º¯¼öµµ ÇöÀç Çà °³¼ö¿Í µ¿±âÈ­
-	    careerCnt = $j("#careerList tr:gt(0)").length;
+	function readEducationItem($row) {
+	    return {
+	        startPeriod: $row.find("input[name^='eduStartPeriod']").val(),
+	        endPeriod:   $row.find("input[name^='eduEndPeriod']").val(),
+	        division:    $row.find("select[name^='eduDivision']").val(),
+	        schoolName:  $row.find("input[name^='eduSchoolName']").val(),
+	        location:    $row.find("select[name^='eduLocation']").val(),
+	        major:       $row.find("input[name^='eduMajor']").val(),
+	        grade:       $row.find("input[name^='eduGrade']").val()
+	    };
+	}
+
+	function readCareerItem($row) {
+	    return {
+	        startPeriod: $row.find("input[name^='carStartPeriod']").val(),
+	        endPeriod:   $row.find("input[name^='carEndPeriod']").val(),
+	        compName:    $row.find("input[name^='carCompName']").val(),
+	        task:        $row.find("input[name^='carTask']").val(),
+	        location:    $row.find("input[name^='carLocation']").val()
+	    };
+	}
+
+	function readCertificateItem($row) {
+	    return {
+	        qualifiName:  $row.find("input[name^='certQualifiName']").val(),
+	        acquDate:     $row.find("input[name^='certAcquDate']").val(),
+	        organizeName: $row.find("input[name^='certOrganizeName']").val()
+	    };
+	}
+
+	function syncRows(tableId, list, reader) {
+		$j(tableId + " tr:gt(0)").each(function() {
+			var $row = $j(this);
+			var idx = Number($row.find("input[type='checkbox']").data("index"));
+			var item = list[idx];
+			
+			if(!item || item.status === "D" || item.status === "X") return;
+			
+			syncItem(item, reader($row));
+		});
 	}
 	
-	function reindexCertificate() {
-	    $j("#certificateList tr:gt(0)").each(function(index) {
-	        var newNum = index + 1;
-	        
-	        $j(this).find("input").each(function() {
-	            var oldId = $j(this).attr("id");
-	            var oldName = $j(this).attr("name");
-	            
-	            if (oldId) {
-	                $j(this).attr("id", oldId.replace(/_\d+$/, "_" + newNum));
-	            }
-	            if (oldName) {
-	                $j(this).attr("name", oldName.replace(/_\d+$/, "_" + newNum));
-	            }
-	        });
-	    });
-	    
-	    // Ä«¿îÆ® º¯¼öµµ ÇöÀç Çà °³¼ö¿Í µ¿±âÈ­
-	    certificateCnt = $j("#certificateList tr:gt(0)").length;
+	function syncListFromTable() {
+		syncItem(recruitVo, readRecruitForm());
+		syncRows("#educationList", educationList, readEducationItem);
+		syncRows("#careerList", careerList, readCareerItem);
+		syncRows("#certificateList", certificateList, readCertificateItem);
+	}
+	
+	function withPreservedState(mutate) {
+		syncListFromTable();	// í˜„ì¬ ì…ë ¥ê°’ ë³´ì¡´
+		mutate();
+		updatePage();			// ì¬ë Œë”
+	}
+	
+	function updatePage() {
+		// ì¸ì ì‚¬í•­ ì˜ì—­
+		$j("#name").val(recruitVo.name);
+		$j("#name").prop("readonly", true);
+		
+		$j("#birth").val(recruitVo.birth);
+		$j("#gender").val(recruitVo.gender);
+		$j("#phone").val(recruitVo.phone);
+		$j("#phone").prop("readonly", true);
+		
+		$j("#email").val(recruitVo.email);
+		$j("#addr").val(recruitVo.addr);
+		$j("#location").val(recruitVo.location);
+		$j("#workType").val(recruitVo.workType);
+		submit = recruitVo.submit;
+		
+		// ìš”ì•½ ì˜ì—­
+		if(!isBlankValue(submit)) {
+			$j("#educationSummary").text(recruitSummary.totalEducationPeriod);
+			$j("#careerSummary").text(recruitSummary.totalCareerPeriod);
+			$j("#expectedSalary").text(recruitSummary.expectedSalary);
+			$j("#locationSummary").text(recruitVo.location);
+			$j("#workTypeSummary").text(recruitVo.workType);
+			
+			$j("#recruitSummary").show();
+		}
+		
+		// í•™ë ¥ ì˜ì—­
+		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		
+		var hasActiveEducation = educationList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if (!hasActiveEducation) {
+			educationList.push(newEducation());
+		} 
+
+		// ì¼ë‹¨ í…Œì´ë¸”ì„ ë‚ ë¦¬ê³  ì‹œì‘í• ê¹Œ?
+		var educationBoxes = $j("#educationList tr:gt(0)");
+	    if (educationBoxes.length > 0) {
+			educationBoxes.remove();
+	    }
+		
+		for (var i = 0; i < educationList.length; i++) 
+		{
+			var item = educationList[i];
+			
+			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			var educationHtml = 
+				'<tr>' +
+					'<td><input type="checkbox" id="eduChk_' +rowNum + '" data-index=' + i + '></td>' +
+					'<td>' +
+						'<input type="text" id="eduStartPeriod_' +rowNum + '" name="eduStartPeriod_' +rowNum + '" data-index=' + i + '><br>~<br>' +
+						'<input type="text" id="eduEndPeriod_' +rowNum + '" name="eduEndPeriod_' +rowNum + '" data-index=' + i + '>' +
+					'</td>' +
+					'<td align="center">' +
+						'<select id="eduDivision_' +rowNum + '" name="eduDivision_' +rowNum + '" data-index=' + i + '>' +
+							'<option value="">ë¯¸ì„ íƒ</option>' +
+							'<option value="ì¡¸ì—…">ì¡¸ì—…</option>' +
+							'<option value="ì¬í•™">ì¬í•™</option>' +
+							'<option value="ì¤‘í‡´">ì¤‘í‡´</option>' +
+						'</select>' +
+					'</td>' +
+					'<td>' +
+						'<input id="eduSchoolName_' +rowNum + '" name="eduSchoolName_' +rowNum + '" type="text" data-index=' + i + '>' +
+						'<select id="eduLocation_' +rowNum + '" name="eduLocation_' +rowNum + '" data-index=' + i + '>' +
+							'<option value="">ë¯¸ì„ íƒ</option>' +
+							'<option value="ì„œìš¸">ì„œìš¸</option>' +
+							'<option value="ê²½ê¸°">ê²½ê¸°</option>' +
+							'<option value="ì¸ì²œ">ì¸ì²œ</option>' +
+							'<option value="ë¶€ì‚°">ë¶€ì‚°</option>' +
+							'<option value="ëŒ€êµ¬">ëŒ€êµ¬</option>' +
+							'<option value="ê´‘ì£¼">ê´‘ì£¼</option>' +
+							'<option value="ëŒ€ì „">ëŒ€ì „</option>' +
+							'<option value="ìš¸ì‚°">ìš¸ì‚°</option>' +
+							'<option value="ì„¸ì¢…">ì„¸ì¢…</option>' +
+							'<option value="ê°•ì›">ê°•ì›</option>' +
+							'<option value="ì¶©ë¶">ì¶©ë¶</option>' +
+							'<option value="ì¶©ë‚¨">ì¶©ë‚¨</option>' +
+							'<option value="ì „ë¶">ì „ë¶</option>' +
+							'<option value="ì „ë‚¨">ì „ë‚¨</option>' +
+							'<option value="ê²½ë¶">ê²½ë¶</option>' +
+							'<option value="ê²½ë‚¨">ê²½ë‚¨</option>' +
+							'<option value="ì œì£¼">ì œì£¼</option>' +
+						'</select>' +
+					'</td>' +
+					'<td><input id="eduMajor_' +rowNum + '" name="eduMajor_' +rowNum + '" type="text" data-index=' + i + '></td>' +
+					'<td><input id="eduGrade_' +rowNum + '" name="eduGrade_' +rowNum + '" type="text" data-index=' + i + '></td>' +
+				'</tr>';
+			
+			// í…Œì´ë¸” í–‰ ì¶”ê°€
+			$j("#educationList").append(educationHtml);
+			
+			// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+			$j("#eduStartPeriod_" + rowNum).val(item.startPeriod);
+			$j("#eduEndPeriod_" + rowNum).val(item.endPeriod);
+			$j("#eduDivision_" + rowNum).val(item.division);
+			$j("#eduSchoolName_" + rowNum).val(item.schoolName);
+			$j("#eduLocation_" + rowNum).val(item.location);
+			$j("#eduMajor_" + rowNum).val(item.major);
+			$j("#eduGrade_" + rowNum).val(item.grade);
+		}
+		
+		// ê²½ë ¥ ì˜ì—­
+		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		
+		var hasActiveCareer = careerList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if(!hasActiveCareer) {
+			careerList.push(newCareer());
+		}
+		
+		var careerBoxes = $j("#careerList tr:gt(0)");
+		if (careerBoxes.length > 0) {
+			careerBoxes.remove();
+		}
+		
+		for (var i = 0; i < careerList.length; i++) {
+			var item = careerList[i];
+			
+			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			
+			var careerHtml = 
+				'<tr>' +
+            		'<td><input id="carChk_' + rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+            		'<td>' +
+                		'<input type="text" id="carStartPeriod_' + rowNum + '" name="carStartPeriod_' + rowNum + '" data-index=' + i + '><br>~<br>' +
+		                '<input type="text" id="carEndPeriod_' + rowNum + '" name="carEndPeriod_' + rowNum + '" data-index=' + i + '>' +
+		            '</td>' +
+        		    '<td><input type="text" id="carCompName_' + rowNum + '" name="carCompName_' + rowNum + '" data-index=' + i + '></td>' +
+            		'<td><input type="text" id="carTask_' + rowNum + '" name="carTask_' + rowNum + '" data-index=' + i + '></td>' +
+            		'<td><input type="text" id="carLocation_' + rowNum + '" name="carLocation_' + rowNum + '" data-index=' + i + '></td>' +
+        		'</tr>';
+			
+        	// í…Œì´ë¸”ì— í–‰ ì¶”ê°€
+			$j("#careerList").append(careerHtml);
+			
+			// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+			$j("#carStartPeriod_" + rowNum).val(item.startPeriod);
+			$j("#carEndPeriod_" + rowNum).val(item.endPeriod);
+			$j("#carCompName_" + rowNum).val(item.compName);
+			$j("#carTask_" + rowNum).val(item.task);
+			$j("#carLocation_" + rowNum).val(item.location);
+			
+		}
+		
+		
+		// ìê²©ì¦ ì˜ì—­
+		// ì•„ë¬´ê²ƒë„ ì—†ìœ¼ë©´ ë¹ˆí…Œì´ë¸” ì¶”ê°€í•´ì£¼ê¸°
+		var hasActiveCertificate = certificateList.some(function(it) {return it && it.status !== "D" && it.status !== "X";});
+		if(!hasActiveCertificate) {
+			certificateList.push(newCertificate());
+		}
+		
+		var certificateBoxes = $j("#certificateList tr:gt(0)");
+		if (certificateBoxes.length > 0) {
+			certificateBoxes.remove();
+		}
+		
+		for (var i = 0; i < certificateList.length; i++) {
+			var item = certificateList[i];
+			
+			// ì‚­ì œëœ í–‰ì€ ë„˜ì–´ê°€ê¸°
+			if (item.status === "D" || item.status === "X") {
+				continue;
+			}
+			
+			var rowNum = i + 1;
+			
+			var certificateHtml = 
+				'<tr>' +
+        			'<td><input id="certChk_'+ rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+            		'<td><input id="certQualifiName_'+ rowNum +'" name="certQualifiName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+            		'<td><input id="certAcquDate_' + rowNum + '" name="certAcquDate_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+            		'<td><input id="certOrganizeName_' + rowNum + '" name="certOrganizeName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
+        		'</tr>';
+			
+        	// í…Œì´ë¸”ì— í–‰ ì¶”ê°€
+			$j("#certificateList").append(certificateHtml);
+        	
+        	// ì¶”ê°€í•œ í–‰ì— ê°’ ë„£ê¸°
+			$j("#certQualifiName_" + rowNum).val(item.qualifiName);
+			$j("#certAcquDate_" + rowNum).val(item.acquDate);
+			$j("#certOrganizeName_" + rowNum).val(item.organizeName);
+        	
+		}
+		
+		
+		// submitì´ Yì´ë©´ ëª¨ë“  input, select ìš”ì†Œì— readOnly, disableê±¸ì–´ì„œ ë³€ê²½ ëª»í•˜ê²Œ ë§Œë“¤ê¸°
+		if (submit === "Y") {
+			// ì¼ë°˜ í…ìŠ¤íŠ¸ ì…ë ¥ì°½ì„ ì½ê¸° ì „ìš©ìœ¼ë¡œ ë³€ê²½
+			$j("input[type='text']").prop("readonly", true);
+			
+			// ë“œëë‹¤ìš´, ì²´í¬ë°•ìŠ¤, ë²„íŠ¼ë“¤ ë¹„í™œì„±í™”
+			$j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
+		}
+	}
+	
+	function validationRecruitForm() {
+		var validRecruitVo = validationRecruitVo(recruitVo);
+		if(!validRecruitVo.valid) {
+			alert(validRecruitVo.message);
+			focusKey(validRecruitVo.focus);
+			return false;
+		}
+			
+		var validEducationList = validationEducationList(recruitVo, educationList);
+		if(!validEducationList.valid) {
+			alert(validEducationList.message);
+			focusKey(validEducationList.focus);
+			return false;
+		}
+		
+		var validCareerList = validationCareerList(recruitVo, careerList);
+		if(!validCareerList.valid) {
+			alert(validCareerList.message);
+			focusKey(validCareerList.focus);
+			return false;
+		}
+		
+		var validCertificateList = validationCertificateList(recruitVo, certificateList);
+		if(!validCertificateList.valid) {
+			alert(validCertificateList.message);
+			focusKey(validCertificateList.focus);
+			return false;
+		}
+		
+		return true;
+	}
+	
+	function focusKey(key) {
+		if(isBlankValue(key)) {
+			return;
+		}
+		
+		$j("#"+key).focus();
 	}
 	
 	function sendRecruit() {
 		
-		if(!validationRecruitVo(recruitVo)) { return; }
-		if(!validationEducationList(educationList)) { return; }
-		if(!validationCareerList(careerList)) { return; }
-		if(!validationCertificateList(certificateList)) { return; }
+		// í˜„ì¬ ì…ë ¥ëœ ë°ì´í„° ê°€ì ¸ì˜¤ê¸° -> ì½ì–´ì™”ë˜ ê°’ê³¼ ë¹„êµí•´ì„œ CRUDì¤‘ ì–´ë–¤ ìƒíƒœì¸ì§€ ë„£ê¸°
+		//			ìƒˆë¡œìš´ ê°’ì´ë‹¤ -> C / ê¸°ì¡´ ê°’ì´ë‹¤ -> R(ê¸°ë³¸ ê°’ì´ë¯€ë¡œ ë”°ë¡œ ì²˜ë¦¬X) / ê¸°ì¡´ê³¼ ë‹¤ë¥´ë‹¤ -> U / ì‚­ì œëœ ê°’ì´ë‹¤ -> D(í•˜ì§€ë§ Dì˜ ê²½ìš° ì‚­ì œ ë²„íŠ¼ì—ì„œ ì²˜ë¦¬í•˜ë¯€ë¡œ ìƒê°X)
 		
-		// °¢ µ¥ÀÌÅÍ °¡Á®¿À±â
-		var recruitVo = {
-				name: $j("#name").val(),
-				birth: $j("#birth").val(),
-				gender: $j("#gender").val(),
-				phone: $j("#phone").val(),
-				email: $j("#email").val(),
-				addr: $j("#addr").val(),
-				location: $j("#location").val(),
-				workType: $j("#workType").val(),
-				submit: submit
-		}
-		var educationList = [];
-		if(educationCnt !== 0) {
-			$j("#educationList tr:gt(0)").each(function() {
-				
-				educationList.push({
-					schoolName: $j(this).find("input[name^='schoolName']").val(),
-					division: $j(this).find("select[name^='division']").val(),
-					startPeriod: $j(this).find("input[name^='eduStartPeriod']").val(),
-					endPeriod: $j(this).find("input[name^='eduEndPeriod']").val(),
-					major: $j(this).find("input[name^='major']").val(),
-					grade: $j(this).find("input[name^='grade']").val(),
-					location: $j(this).find("select[name^='edulocation']").val()	
-				});
-			});
-		}
+		syncListFromTable();	
 		
-		var careerList = [];
-		if(careerCnt !== 0) {
-			$j("#careerList tr:gt(0)").each(function() {
-		        careerList.push({
-		            compName: $j(this).find("input[name^='compName']").val(),
-		            location: $j(this).find("input[name^='carLocation']").val(),
-		        	startPeriod: $j(this).find("input[name^='carStartPeriod']").val(),
-		            endPeriod: $j(this).find("input[name^='carEndPeriod']").val(),
-		            task: $j(this).find("input[name^='task']").val()
-		        });
-			});
-		}
-		
-		var certificateList = [];
-		if(certificateCnt !== 0) {
-			$j("#certificateList tr:gt(0)").each(function() {
-		        certificateList.push({
-		            qualifiName: $j(this).find("input[name^='qualifiName']").val(),
-		            acquDate: $j(this).find("input[name^='acquDate']").val(),
-		            organizeName: $j(this).find("input[name^='organizeName']").val()
-		        });
-			});
+		if(!validationRecruitForm()) {
+			return;
 		}
 		
 		var sendData = {
-			"recruitVo": recruitVo,
-			"educationList": educationList,
-			"careerList": careerList,
-			"certificateList": certificateList
+			"recruitVo": toPayload(recruitVo),
+			"educationList": buildSubmitList(educationList).map(toPayload),
+			"careerList": buildSubmitList(careerList).map(toPayload),
+			"certificateList": buildSubmitList(certificateList).map(toPayload)
 		};
 		
 		$j.ajax({
@@ -516,534 +386,319 @@
 				
 				if(data.success === "Y") {
 					if(submit === "Y") {
-						alert("Á¦ÃâÀÌ ¿Ï·áµÇ¾ú½À´Ï´Ù.");
+						alert("ì œì¶œì´ ì™„ë£Œë˜ì—ˆìŠµë‹ˆë‹¤.");
 					} else {
-						alert("ÀÓ½Ã ÀúÀåµÇ¾ú½À´Ï´Ù.")
+						alert("ì„ì‹œ ì €ì¥ë˜ì—ˆìŠµë‹ˆë‹¤.")
 					}					
 					location.reload();	
 				}
-				else if(data.success === "N") {
+				else if(data.success === "NS") {
 					alert(data.message);
+					location.href = "/recruit/login.do";
+				}
+				
+				else if(data.success === "N") {
+					
+					var messages = [];
+					
+					if (data.message) messages.push(data.message);
+					if (Array.isArray(data.errorRecruitVo))			messages = messages.concat(data.errorRecruitVo);
+					if (Array.isArray(data.errorEducationList))		messages = messages.concat(data.errorEducationList);
+					if (Array.isArray(data.errorCareerList))		messages = messages.concat(data.errorCareerList);
+					if (Array.isArray(data.errorCertificateList))	messages = messages.concat(data.errorCertificateList);
+
+					alert(messages.join("\n"));
 				}
 				
 			},
 			error: function(jqXHR, textStatus, errorThrown) {
-			   	alert("½ÇÆĞ");
+			   	alert("ì‹¤íŒ¨");
 			}
-		})
-		
-		
+		});		
 	}
-	
-	function validationRecruitVo() {
-		// ÀÌ¸§
-		var nameVal = $j.trim($j("#name").val() || "");
-		if (nameVal === "") {
-			alert("ÀÌ¸§À» ÀÔ·ÂÇØÁÖ¼¼¿ä");
-			$j("#name").focus();
-			return false;
-		}
-
-		// »ı³â¿ùÀÏ
-		var birthVal = $j.trim($j("#birth").val() || "");
-		if (birthVal === "") {
-			alert("»ı³â¿ùÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä");
-			$j("#birth").focus();
-			return false;
-		}
-		var birthRegex = /^[0-9]{6}$/;
-		if (!birthRegex.test(birthVal)) {
-			alert("»ı³â¿ùÀÏÀº ÁÖ¹Î¹øÈ£ ¾ÕÀÚ¸® 6°³·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-			$j("#birth").focus();
-			return false;
-		}
-
-		// ¼ºº°
-		var genderVal = $j("#gender").val();
-		if (genderVal === null || genderVal === "") {
-			alert("¼ºº°À» ¼±ÅÃÇØÁÖ¼¼¿ä.");
-			$j("#gender").focus();
-			return false;
-		}
-
-		// ¿¬¶ôÃ³
-		var phoneVal = $j.trim($j("#phone").val() || "");
-		if (phoneVal === "") {
-			alert("¿¬¶ôÃ³¸¦ ÀÔ·ÂÇØÁÖ¼¼¿ä");
-			$j("#phone").focus();
-			return false;
-		}
-		var phoneRegex = /^[0-9]{11}$/;
-		if (!phoneRegex.test(phoneVal)) {
-			alert("ÈŞ´ëÆù¹øÈ£´Â -¾øÀÌ ¼ıÀÚ 11ÀÚ¸®·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-			$j("#phone").focus();
-			return false;
-		}
-
-		// email
-		var emailVal = $j.trim($j("#email").val() || "");
-		if (emailVal === "") {
-			alert("emailÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä");
-			$j("#email").focus();
-			return false;
-		}
-
-		// ÁÖ¼Ò
-		var addrVal = $j.trim($j("#addr").val() || "");
-		if (addrVal === "") {
-			alert("ÁÖ¼Ò¸¦ ÀÔ·ÂÇØÁÖ¼¼¿ä");
-			$j("#addr").focus();
-			return false;
-		}
-
-		// Èñ¸Á±Ù¹«Áö
-		var locationVal = $j("#location").val();
-		if (locationVal === null || locationVal === "") {
-			alert("Èñ¸Á±Ù¹«Áö¸¦ ¼±ÅÃÇØÁÖ¼¼¿ä.");
-			$j("#location").focus();
-			return false;
-		}
-
-		// ±Ù¹«ÇüÅÂ
-		var workTypeVal = $j("#workType").val();
-		if (workTypeVal === null || workTypeVal === "") {
-			alert("±Ù¹«ÇüÅÂ¸¦ ¼±ÅÃÇØÁÖ¼¼¿ä.");
-			$j("#workType").focus();
-			return false;
-		}
-
-		return true;
-	}
-	
-	function validationEducationList() {
+	$j(document).ready(function(){
 		
-		var $rows = $j("#educationList tr:gt(0)");
-		
-		if($rows.length === 0) {
-			alert("ÇĞ·Â Á¤º¸¸¦ ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-			return false;
-		}
-		
-		for(var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
-		
-		
-			var schoolNameVal = $j.trim($row.find("input[name^='schoolName']").val() || "");
-			var divisionVal = $row.find("select[name^='division']").val();
-			var startPeriodVal = $j.trim($row.find("input[name^='eduStartPeriod']").val() || "");
-			var startPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var endPeriodVal = $j.trim($row.find("input[name^='eduEndPeriod']").val() || "");
-			var endPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var majorVal = $j.trim($row.find("input[name^='major']").val() || "");
-			var gradeVal = $j.trim($row.find("input[name^='grade']").val() || "");
-			var locationVal = $row.find("select[name^='edulocation']").val();
-			
-			// ÇĞ±³ ÀÌ¸§
-			if (schoolNameVal === "") {
-				alert("ÇĞ±³ ÀÌ¸§À» ÀÔ·ÂÇØÁÖ¼¼¿ä");
-				$row.find("input[name^='schoolName']").focus();
-				return false;
-			}
-			
-			// ±¸ºĞ
-			if(divisionVal === null || divisionVal === "") {
-				alert("±¸ºĞÀ» ¼±ÅÃÇØÁÖ¼¼¿ä")
-				$row.find("select[name^='division']").focus();
-				return false;
-			}
-			
-			// ÀÔÇĞ
-			if(startPeriodVal === "") {
-				alert("ÀÔÇĞÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.")
-				$row.find("input[name^='eduStartPeriod']").focus();
-				return false;
-			}
-			
-			// ÀÔÇĞ Çü½Ä
-			if(!startPeriodRegex.test(startPeriodVal)) {
-				alert("ÀÔÇĞÀÏÀº 0000.00 Çü½ÄÀ¸·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='eduStartPeriod']").focus();
-				return false;
-			}
-			
-			// Á¹¾÷
-			if(endPeriodVal === "" && divisionVal !== "ÀçÇĞ") {
-				alert("Á¹¾÷(ÅğÇĞ)ÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.")
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// ÀçÇĞ & Á¹¾÷
-			if(endPeriodVal !== "" && divisionVal === "ÀçÇĞ") {
-				alert("ÀçÇĞ Áß¿¡´Â Á¹¾÷ÀÏÀ» ÀÔ·ÂÇÒ ¼ö ¾ø½À´Ï´Ù.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// Á¹¾÷ Çü½Ä
-			if(!endPeriodRegex.test(endPeriodVal) && divisionVal !== "ÀçÇĞ") {
-				alert("Á¹¾÷(ÅğÇĞ)ÀÏÀº 0000.00 Çü½ÄÀ¸·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			// YYYY.MM -> YYYYMM ¼ıÀÚ·Î º¯È¯ ÈÄ ¿ªÀü ¿©ºÎ È®ÀÎ
-			var startYm = Number(startPeriodVal.replace(".", ""));
-			var endYm = Number(endPeriodVal.replace(".", ""));
-			if (startYm > endYm && divisionVal !== "ÀçÇĞ") {
-				alert("Á¹¾÷(ÅğÇĞ)ÀÏÀº ÀÔÇĞÀÏº¸´Ù ºü¸¦ ¼ö ¾ø½À´Ï´Ù.");
-				$row.find("input[name^='eduEndPeriod']").focus();
-				return false;
-			}
-			
-			
-			// Àü°ø
-			if(majorVal === "") {
-				alert("Àü°øÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='major']").focus();
-				return false;
-			}
-			
-			// ÇĞÁ¡
-			if(gradeVal === "") {
-				alert("ÇĞÁ¡À» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='grade']").focus();
-				return false;
-			}
-			
-			// Áö¿ª
-			if(locationVal === "" || locationVal === null) {
-				alert("Áö¿ªÀ» ¼±ÅÃÇØÁÖ¼¼¿ä.");
-				$row.find("select[name^='edulocation']").focus();
-				return false;
-			}
-		}	
-		
-		return true;
-	}
-	function validationCareerList() {
-		var $rows = $j("#careerList tr:gt(0)");
-		
-		// 0°³ Çã¿ë
-		if($rows.length === 0) { return true; }
-		
-		// 0°³°¡ ¾Æ´Ñ °æ¿ì
-		for(var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
-			
-			
-            var compNameVal = $j.trim($row.find("input[name^='compName']").val() || "");
-            var locationVal = $j.trim($row.find("input[name^='carLocation']").val() || "");
-        	var startPeriodVal = $j.trim($row.find("input[name^='carStartPeriod']").val() || "");
-            var endPeriodVal = $j.trim($row.find("input[name^='carEndPeriod']").val() || "");
-            var taskVal = $j.trim($row.find("input[name^='task']").val() || "");
+		$j.ajax({
+			url: "/recruit/mainContent.do",
+		    dataType: "json",
+			type: "POST",
+			contentType: "application/json",
+			success: function(data, textStatus, jqXHR) {
+				
+				if (data.success === "N") {
+					if(data.message){
+						alert(data.message);
+					}
+					location.href = "/recruit/login.do";
+					return;
+				}
+				
+				// ê°€ì ¸ì˜¨ ë°ì´í„°ë¥¼ ì ìš©í•˜ê¸°				
+				var info = (data && data.recruit) ? data.recruit : data;
 
-            if(compNameVal === "" && 
-            		locationVal === "" && 
-            		startPeriodVal === "" && 
-            		endPeriodVal === "" && 
-            		taskVal === "") { continue; }
-            
-			var startPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
-			var endPeriodRegex = /^[0-9]{4}\.[0-9]{2}$/;
+				if (!info) {
+					alert("ì¡°íšŒëœ ë°ì´í„°ê°€ ì—†ìŠµë‹ˆë‹¤.");
+					return;
+				}
 
-            // È¸»ç ÀÌ¸§
-            if(compNameVal === "") {
-            	alert("È¸»çÀÌ¸§À» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='compName']").focus();
-            	return false;
-            }
-            
-            // ±Ù¹« Áö¿ª
-            if(locationVal === "") {
-            	alert("Áö¿ªÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='carLocation']").focus();
-            	return false;
-            }
-            
-            // ÀÔ»çÀÏ
-        	if(startPeriodVal === "") {
-            	alert("ÀÔ»çÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='carStartPeriod']").focus();
-            	return false;
-            }
-        	
-            // ÀÔ»çÀÏ Çü½Ä
-			if(!startPeriodRegex.test(startPeriodVal)) {
-				alert("ÀÔ»çÀÏÀº 0000.00 Çü½ÄÀ¸·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='carStartPeriod']").focus();
-				return false;
+				// ë“¤ì–´ì˜¨ ë°ì´í„°ë§Œ ì—…ë°ì´íŠ¸
+				recruitVo = stampOriginal(info.recruitVo || recruitVo);
+				educationList = (Array.isArray(info.educationList) ? info.educationList : []).map(stampOriginal);
+				careerList = (Array.isArray(info.careerList) ? info.careerList : []).map(stampOriginal);
+				certificateList = (Array.isArray(info.certificateList) ? info.certificateList : []).map(stampOriginal);
+				
+				
+				var totalEducationPeriod = info.totalEducationPeriod != null ? info.totalEducationPeriod : "";
+				var totalCareerPeriod = info.totalCareerPeriod != null ? info.totalCareerPeriod : "";
+				var expectedSalary = info.expectedSalary != null ? info.expectedSalary : "";
+				
+				recruitSummary = {
+					totalEducationPeriod: totalEducationPeriod,
+					totalCareerPeriod: totalCareerPeriod,
+					expectedSalary: expectedSalary
+				};
+				
+				// ë“¤ì–´ì˜¨ ë°ì´í„°ë¥¼ ë°”íƒ•ìœ¼ë¡œ í˜ì´ì§€ ì—…ë°ì´íŠ¸
+				updatePage();
+			},
+			error: function() {
+				alert("ì‹¤íŒ¨");
 			}
-        	
-            // Åğ»çÀÏ
-            if(endPeriodVal === "") {
-            	alert("Åğ»çÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='carEndPeriod']").focus();
-            	return false;
-            }
-            
-            // Åğ»çÀÏ Çü½Ä
-			if(!endPeriodRegex.test(endPeriodVal)) {
-				alert("Åğ»çÀÏÀº 0000.00 Çü½ÄÀ¸·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-				$row.find("input[name^='carEndPeriod']").focus();
-				return false;
-			}
-            
-			// YYYY.MM -> YYYYMM ¼ıÀÚ·Î º¯È¯ ÈÄ ¿ªÀü ¿©ºÎ È®ÀÎ
-			var startYm = Number(startPeriodVal.replace(".", ""));
-			var endYm = Number(endPeriodVal.replace(".", ""));
-			if (startYm > endYm) {
-				alert("Åğ»çÀÏÀº ÀÔ»çÀÏº¸´Ù ºü¸¦ ¼ö ¾ø½À´Ï´Ù.");
-				$row.find("input[name^='carEndPeriod']").focus();
-				return false;
-			}
-            
-            // Á÷¹«
-            if(taskVal === "") {
-            	alert("Á÷¹«¸¦ ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='task']").focus();
-            	return false;
-            }
-		}
-		
-		return true;
-	 
-	}
-	function validationCertificateList() {
-		var $rows = $j("#certificateList tr:gt(0)");
-		
-		if ($rows.length === 0) {return true;}
-		
-		for (var i = 0; i < $rows.length; i++) {
-			var $row = $j($rows[i]);
 			
-            var qualifiNameVal = $j.trim($row.find("input[name^='qualifiName']").val() || "");
-            var acquDateVal = $j.trim($row.find("input[name^='acquDate']").val() || "");
-            var organizeNameVal = $j.trim($row.find("input[name^='organizeName']").val() || "");
+		});
 
-            if(qualifiNameVal === "" && 
-            		acquDateVal === "" && 
-            		organizeNameVal === "" ) { continue; }
-            
-            var acquDateRegex = /^[0-9]{4}\.[0-9]{2}$/;
-
-			// ÀÚ°İÁõ¸í
-            if(qualifiNameVal === "") {
-            	alert("ÀÚ°İÁõ¸íÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='qualifiName']").focus();
-            	return false;
-            }
-            
-			// ÃëµæÀÏ
-            if(acquDateVal === "") {
-            	alert("ÃëµæÀÏÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='acquDate']").focus();
-            	return false;
-            }
-            
-			// ÃëµæÀÏ Çü½Ä
-            if(!acquDateRegex.test(acquDateVal)) {
-            	alert("ÃëµæÀÏÀº 0000.00 Çü½ÄÀ¸·Î ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='acquDate']").focus();
-				return false;
-            }
-            
-			// ¹ßÇàÃ³
-            if(organizeNameVal === "") {
-            	alert("¹ßÇàÃ³¸¦ ÀÔ·ÂÇØÁÖ¼¼¿ä.");
-            	$row.find("input[name^='organizeName']").focus();
-            	return false;
-            }
-		}
+		// í•™ë ¤ ë²„íŠ¼
+		$j("#addEducation").on("click", function() {
+			withPreservedState(function() {
+				educationList.push(newEducation());
+			});
+		});
 		
-		return true;
-	}
-	
+		$j("#removeEducation").on("click", function() {
+			var checkedBoxes = $j("#educationList input[type='checkbox']:checked");
+			
+			if(checkedBoxes.length === 0) {
+				alert("ì‚­ì œí•  í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+				return;
+			}
+			
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = educationList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+		});
+		
+		//  ê²½ë ¥ ì¶”ê°€ ë²„íŠ¼
+		$j("#addCareer").on("click", function() {
+			withPreservedState(function() {
+				careerList.push(newCareer());
+			});
+		});
+
+		// ê²½ë ¥ ì‚­ì œ ë²„íŠ¼
+		$j("#removeCareer").on("click", function() {
+		    var checkedBoxes = $j("#careerList input[type='checkbox']:checked");
+		    
+		    if (checkedBoxes.length === 0) {
+		        alert("ì‚­ì œí•  ê²½ë ¥ í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+		        return;
+		    }
+			
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = careerList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+
+			
+		});
+		
+		
+		$j("#addCertificate").on("click", function() {
+			withPreservedState(function() {
+				certificateList.push(newCertificate());
+			});
+		});
+
+		// ê²½ë ¥ ì‚­ì œ ë²„íŠ¼
+		$j("#removeCertificate").on("click", function() {
+		    var checkedBoxes = $j("#certificateList input[type='checkbox']:checked");
+		    
+		    if (checkedBoxes.length === 0) {
+		        alert("ì‚­ì œí•  ê²½ë ¥ í•­ëª©ì„ ì„ íƒí•´ ì£¼ì„¸ìš”.");
+		        return;
+		    }
+
+			withPreservedState(function() {
+				checkedBoxes.each(function() {
+					var item = certificateList[Number($j(this).data("index"))];
+					if (!item) return;
+					item.status = item.status === "C" ? "X" : "D";
+				});
+			});
+		});
+		
+		
+		
+		// ì €ì¥ ë²„íŠ¼
+		$j("#saveBtn").on("click", function() {
+			
+			submit = "N";
+			sendRecruit();
+		});
+		
+		// ì œì¶œ ë²„íŠ¼
+		$j("#submitBtn").on("click", function() {
+			
+			submit = "Y";
+			sendRecruit();
+		});
+	});
 
 </script>
 <body>
 	<div align="center">
-		<h1>ÀÔ»ç Áö¿ø¼­</h1>
+		<h1>ì…ì‚¬ ì§€ì›ì„œ</h1>
 	</div>
 	
 	<table align="center" border="1" width="98%"> <tr><td>	
 		<table align="center" border="1" id="recruitVo">
 			<tr>
-				<td align="center">ÀÌ¸§</td>
+				<td align="center">ì´ë¦„</td>
 				<td><input id="name" name="name" type="text" value="${recruit.recruitVo.name}"></td>
-				<td align="center">»ı³â¿ùÀÏ</td>
+				<td align="center">ìƒë…„ì›”ì¼</td>
 				<td><input id="birth" name="birth" type="text" value="${recruit.recruitVo.birth}"></td>
 			</tr>
 			<tr>
-				<td align="center">¼ºº°</td>
+				<td align="center">ì„±ë³„</td>
 				<td>
 					<select id="gender" name="gender">
-						<option value="" selected>¹Ì¼±ÅÃ</option>
-						<option value="³²¼º">³²¼º</option>
-						<option value="¿©¼º">¿©¼º</option>
+						<option value="" selected>ë¯¸ì„ íƒ</option>
+						<option value="ë‚¨ì„±">ë‚¨ì„±</option>
+						<option value="ì—¬ì„±">ì—¬ì„±</option>
 					</select>
 				</td>
-				<td align="center">¿¬¶ôÃ³</td>
+				<td align="center">ì—°ë½ì²˜</td>
 				<td><input id="phone" name="phone" type="text" value="${recruit.recruitVo.phone}"></td>
 			</tr>
 			<tr>
 				<td align="center">email</td>
 				<td><input id="email" name="email" type="text"></td>
-				<td align="center">ÁÖ¼Ò</td>
+				<td align="center">ì£¼ì†Œ</td>
 				<td><input id="addr" name="addr" type="text"></td>
 			</tr>
 			<tr>
-				<td align="center">Èñ¸Á±Ù¹«Áö</td>
+				<td align="center">í¬ë§ê·¼ë¬´ì§€</td>
 				<td>
 					<select id="location" name="location">
-						<option value="">¹Ì¼±ÅÃ</option>
-						<option value="Àü±¹">Àü±¹</option>
-						<option value="¼­¿ï">¼­¿ï</option>
-						<option value="°æ±â">°æ±â</option>
-						<option value="ÀÎÃµ">ÀÎÃµ</option>
-						<option value="ºÎ»ê">ºÎ»ê</option>
-						<option value="´ë±¸">´ë±¸</option>
-						<option value="±¤ÁÖ">±¤ÁÖ</option>
-						<option value="´ëÀü">´ëÀü</option>
-						<option value="¿ï»ê">¿ï»ê</option>
-						<option value="¼¼Á¾">¼¼Á¾</option>
-						<option value="°­¿ø">°­¿ø</option>
-						<option value="ÃæºÏ">ÃæºÏ</option>
-						<option value="Ãæ³²">Ãæ³²</option>
-						<option value="ÀüºÏ">ÀüºÏ</option>
-						<option value="Àü³²">Àü³²</option>
-						<option value="°æºÏ">°æºÏ</option>
-						<option value="°æ³²">°æ³²</option>
-						<option value="Á¦ÁÖ">Á¦ÁÖ</option>
+						<option value="">ë¯¸ì„ íƒ</option>
+						<option value="ì „êµ­">ì „êµ­</option>
+						<option value="ì„œìš¸">ì„œìš¸</option>
+						<option value="ê²½ê¸°">ê²½ê¸°</option>
+						<option value="ì¸ì²œ">ì¸ì²œ</option>
+						<option value="ë¶€ì‚°">ë¶€ì‚°</option>
+						<option value="ëŒ€êµ¬">ëŒ€êµ¬</option>
+						<option value="ê´‘ì£¼">ê´‘ì£¼</option>
+						<option value="ëŒ€ì „">ëŒ€ì „</option>
+						<option value="ìš¸ì‚°">ìš¸ì‚°</option>
+						<option value="ì„¸ì¢…">ì„¸ì¢…</option>
+						<option value="ê°•ì›">ê°•ì›</option>
+						<option value="ì¶©ë¶">ì¶©ë¶</option>
+						<option value="ì¶©ë‚¨">ì¶©ë‚¨</option>
+						<option value="ì „ë¶">ì „ë¶</option>
+						<option value="ì „ë‚¨">ì „ë‚¨</option>
+						<option value="ê²½ë¶">ê²½ë¶</option>
+						<option value="ê²½ë‚¨">ê²½ë‚¨</option>
+						<option value="ì œì£¼">ì œì£¼</option>
 					</select>
 				</td>
-				<td align="center">±Ù¹«ÇüÅÂ</td>
+				<td align="center">ê·¼ë¬´í˜•íƒœ</td>
 				<td>
 					<select id="workType" name="workType">
-						<option value="">¹Ì¼±ÅÃ</option>
-						<option value="Á¤±ÔÁ÷">Á¤±ÔÁ÷</option>
-						<option value="°è¾àÁ÷">°è¾àÁ÷</option>
+						<option value="">ë¯¸ì„ íƒ</option>
+						<option value="ì •ê·œì§">ì •ê·œì§</option>
+						<option value="ê³„ì•½ì§">ê³„ì•½ì§</option>
 					</select>
 				</td>
 			</tr>
 		</table>
-		
+		<table id="recruitSummary" border="1" align="center" style="display:none;">
+			<tr>
+				<td align="center" width="181">í•™ë ¥ì‚¬í•­</td>
+				<td align="center" width="181">ê²½ë ¥ì‚¬í•­</td>
+				<td align="center" width="181">í¬ë§ì—°ë´‰</td>
+				<td align="center" width="181">í¬ë§ê·¼ë¬´ì§€/ê·¼ë¬´í˜•íƒœ</td>
+			</tr>		
+			<tr>
+				<td id = "educationSummary"></td>
+				<td id = "careerSummary"></td>
+				<td id = "expectedSalary"></td>
+				<td><span id="locationSummary"></span><br><span id="workTypeSummary"></span></td>
+			</tr>
+		</table>
 		<div class="education">
-			<h2>ÇĞ·Â</h2>
+			<h2>í•™ë ¥</h2>
 			<div align="right">
-				<input id="addEducation" type="button" value="Ãß°¡">
-				<input id="removeEducation" type="button" value="»èÁ¦">	
+				<input id="addEducation" type="button" value="ì¶”ê°€">
+				<input id="removeEducation" type="button" value="ì‚­ì œ">	
 			</div>
 			
 			<table align='center' border="1" id="educationList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">ÀçÇĞ±â°£</td>
-					<td align="center" width="53">±¸ºĞ</td>
-					<td align="center" width="181">ÇĞ±³¸í(¼ÒÀçÁö)</td>
-					<td align="center" width="181">Àü°ø</td>
-					<td align="center" width="181">ÇĞÁ¡</td>
+					<td align="center" width="181">ì¬í•™ê¸°ê°„</td>
+					<td align="center" width="53">êµ¬ë¶„</td>
+					<td align="center" width="181">í•™êµëª…(ì†Œì¬ì§€)</td>
+					<td align="center" width="181">ì „ê³µ</td>
+					<td align="center" width="181">í•™ì </td>
 				</tr>
-				<tr>
-					<td><input type="checkbox" id="education_1"></td>
-					<td>
-						<input type="text" id="eduStartPeriod_1" name="eduStartPeriod_1"><br>
-						~<br>
-						<input type="text" id="eduEndPeriod_1" name="eduEndPeriod_1">
-						
-					</td>
-					<td align="center">
-						<select id="division_1" name="division_1">
-							<option value="">¹Ì¼±ÅÃ</option>
-							<option value="Á¹¾÷">Á¹¾÷</option>
-							<option value="ÀçÇĞ">ÀçÇĞ</option>
-							<option value="ÁßÅğ">ÁßÅğ</option>
-						</select>
-					</td>
-					<td>
-						<input id="schoolName_1" name="schoolName_1" type="text">
-						<select id="edulocation_1" name="edulocation_1">
-							<option value="">¹Ì¼±ÅÃ</option>
-							<option value="¼­¿ï">¼­¿ï</option>
-							<option value="°æ±â">°æ±â</option>
-							<option value="ÀÎÃµ">ÀÎÃµ</option>
-							<option value="ºÎ»ê">ºÎ»ê</option>
-							<option value="´ë±¸">´ë±¸</option>
-							<option value="±¤ÁÖ">±¤ÁÖ</option>
-							<option value="´ëÀü">´ëÀü</option>
-							<option value="¿ï»ê">¿ï»ê</option>
-							<option value="¼¼Á¾">¼¼Á¾</option>
-							<option value="°­¿ø">°­¿ø</option>
-							<option value="ÃæºÏ">ÃæºÏ</option>
-							<option value="Ãæ³²">Ãæ³²</option>
-							<option value="ÀüºÏ">ÀüºÏ</option>
-							<option value="Àü³²">Àü³²</option>
-							<option value="°æºÏ">°æºÏ</option>
-							<option value="°æ³²">°æ³²</option>
-							<option value="Á¦ÁÖ">Á¦ÁÖ</option>
-						</select>
-					</td>
-					<td><input id="major_1" name="major_1" type="text"></td>
-					<td><input id="grade_1" name="grade_1" type="text"></td>
-				</tr>
+
 			</table>
 		</div>
 	
 		<div class="career">
-			<h2>°æ·Â</h2>
+			<h2>ê²½ë ¥</h2>
 			<div align="right">
-				<input id="addCareer" type="button" value="Ãß°¡">
-				<input id="removeCareer" type="button" value="»èÁ¦">	
+				<input id="addCareer" type="button" value="ì¶”ê°€">
+				<input id="removeCareer" type="button" value="ì‚­ì œ">	
 			</div>
 			
 			<table align='center' border="1" id="careerList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">±Ù¹«±â°£</td>
-					<td align="center" width="181">È¸»ç¸í</td>
-					<td align="center" width="181">ºÎ¼­/Á÷±Ş/Á÷Ã¥</td>
-					<td align="center" width="181">Áö¿ª</td>
+					<td align="center" width="181">ê·¼ë¬´ê¸°ê°„</td>
+					<td align="center" width="181">íšŒì‚¬ëª…</td>
+					<td align="center" width="181">ë¶€ì„œ/ì§ê¸‰/ì§ì±…</td>
+					<td align="center" width="181">ì§€ì—­</td>
 				</tr>
-				<tr>
-		            <td><input id="career_1" type="checkbox"></td>
-		            <td>
-		                <input type="text" id="carStartPeriod_1" name="carStartPeriod_1"><br>
-		                ~<br>
-		                <input type="text" id="carEndPeriod_1" name="carEndPeriod_1">
-		            </td>
-		            <td><input type="text" id="compName_1" name="compName_1"></td>
-		            <td><input type="text" id="task_1" name="task_1"></td>
-		            <td><input type="text" id="carLocation_1" name="carLocation_1"></td>
-		        </tr>
 			</table>
 		</div>
 	
 		<div class="cetificate">
-			<h2>ÀÚ°İÁõ</h2>
+			<h2>ìê²©ì¦</h2>
 			<div align="right">
-				<input id="addCertificate" type="button" value="Ãß°¡">
-				<input id="removeCertificate" type="button" value="»èÁ¦">	
+				<input id="addCertificate" type="button" value="ì¶”ê°€">
+				<input id="removeCertificate" type="button" value="ì‚­ì œ">	
 			</div>
 			
 			<table align='center' border="1" id="certificateList">
 				<tr>
 					<td width="24"></td>
-					<td align="center" width="181">ÀÚ°İÁõ¸í</td>
-					<td align="center" width="181">ÃëµæÀÏ</td>
-					<td align="center" width="181">¹ßÇàÃ³</td>
+					<td align="center" width="181">ìê²©ì¦ëª…</td>
+					<td align="center" width="181">ì·¨ë“ì¼</td>
+					<td align="center" width="181">ë°œí–‰ì²˜</td>
 				</tr>
-				<tr>
-		        	<td><input id="certificate_1" type="checkbox"></td>
-		            <td><input id="qualifiName_1" name="qualifiName_1" type="text"></td>
-		            <td><input id="acquDate_1" name="acquDate_1" type="text"></td>
-		            <td><input id="organizeName_1" name="organizeName_1" type="text"></td>
-		        </tr>
 			</table>
 		</div>
 	</td></tr></table>
 	<div align="center">
-		<input id="saveBtn" name="saveBtn" type="button" value="ÀúÀå">
-		<input id="submitBtn" name="submitBtn" type="button" value="Á¦Ãâ">
+		<input id="saveBtn" name="saveBtn" type="button" value="ì €ì¥">
+		<input id="submitBtn" name="submitBtn" type="button" value="ì œì¶œ">
 	</div>
 </body>
 </html>

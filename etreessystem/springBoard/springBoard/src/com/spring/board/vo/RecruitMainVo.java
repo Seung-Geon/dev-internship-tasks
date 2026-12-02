@@ -7,6 +7,9 @@ public class RecruitMainVo {
 	private List<EducationVo> educationList;
 	private List<CareerVo> careerList;
 	private List<CertificateVo> certificateList;
+	private String totalEducationPeriod;
+	private String totalCareerPeriod;
+	private String expectedSalary;
 	
 	public RecruitVo getRecruitVo() {
 		return recruitVo;
@@ -31,5 +34,24 @@ public class RecruitMainVo {
 	}
 	public void setCertificateList(List<CertificateVo> certificateList) {
 		this.certificateList = certificateList;
+	}
+	
+	public String getTotalEducationPeriod() {
+		return totalEducationPeriod;
+	}
+	public void setTotalEducationPeriod(String totalEducationPeriod) {
+		this.totalEducationPeriod = totalEducationPeriod;
+	}
+	public String getTotalCareerPeriod() {
+		return totalCareerPeriod;
+	}
+	public void setTotalCareerPeriod(String totalCareerPeriod) {
+		this.totalCareerPeriod = totalCareerPeriod;
+	}
+	public String getExpectedSalary() {
+		return expectedSalary;
+	}
+	public void setExpectedSalary(String expectedSalary) {
+		this.expectedSalary = expectedSalary;
 	}
 }
