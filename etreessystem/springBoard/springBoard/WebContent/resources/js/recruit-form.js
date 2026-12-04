@@ -67,27 +67,35 @@ function syncItem(item, currentItem) {
 	Object.keys(currentItem).forEach(function(key) {
 		
 		var currentValue = currentItem[key];
-		if (currentValue === undefined || currentValue === null || currentValue === ""){
+		if (currentValue === undefined || currentValue === null){
 			return;
 		}
 		
-		if(key.includes("birth")) {
-			// yyyyMMdd -> yyyy.MM.dd
-			var tempValue = currentValue.replace(/\./g, "");
-			currentValue = tempValue.slice(0, 4) + "." + tempValue.slice(4, 6) + "." + tempValue.slice(6);
-		}
-		if(key.includes("phone")) {
-			// 01000000000 -> 010-0000-0000
-			var tempValue = currentValue.replace(/\-/g, "");
-			currentValue = tempValue.slice(0,3) + "-" + tempValue.slice(3,7) + "-" + tempValue.slice(7);
-		}
 		
-		if(key.includes("Period") || key.includes("Date")) {
-			// yyyyMM -> yyyy.MM
-			var tempValue = currentValue.replace(".", "");
-			currentValue = tempValue.slice(0, 4) + "." + tempValue.slice(4);	
-		}
+		if(currentValue.trim() !== "") {
+			if(key.includes("birth")) {
+				// yyyyMMdd -> yyyy.MM.dd
+				var tempValue = currentValue.replace(/\./g, "");
+				if(tempValue.length === 8) { 
+					currentValue = tempValue.slice(0, 4) + "." + tempValue.slice(4, 6) + "." + tempValue.slice(6);
+				}
+			}
+			if(key.includes("phone")) {
+				// 01000000000 -> 010-0000-0000
+				var tempValue = currentValue.replace(/\-/g, "");
+				if(tempValue.length === 11){
+					currentValue = tempValue.slice(0,3) + "-" + tempValue.slice(3,7) + "-" + tempValue.slice(7);
+				}
+			}
 		
+			if(key.includes("Period") || key.includes("Date")) {
+				// yyyyMM -> yyyy.MM
+				var tempValue = currentValue.replace(".", "");
+				if(tempValue.length === 6) {
+					currentValue = tempValue.slice(0, 4) + "." + tempValue.slice(4);	
+				}
+			}
+		}
 		
 		item[key] = currentValue;
 	});
@@ -95,11 +103,13 @@ function syncItem(item, currentItem) {
 	if(item.status !== "C") {
 		var original = item._original || {};
 		var changed = Object.keys(currentItem).some(function(k) {
-			return (currentItem[k] || "") !== (original[k] || "");
+			var current = currentItem[k] || "";
+			var ori = original[k] || "";
+			
+			return (current !== ori);
 		});
 		item.status = changed ? "U" : "R";
 	}
-	
 	return;
 }
 
@@ -125,14 +135,24 @@ function buildSubmitList(list) {
 		    if (key === "status" || key === "_original") {
 		        return false;
 		    }
+			
+			if (key === "seq" || key === "eduSeq" || key === "carSeq" || key === "certSeq") {
+				return false;
+			}
+			
 		    var val = item[key];
 		    return val !== null && val !== undefined && String(val).trim() !== "";
 		});
 		
-		if (item.status === "C" && !hasMeaningfulValue) {
-			return false;
+		if(!hasMeaningfulValue) {
+			if (item.status === "C") {
+				return false;
+			}
+			if (item.status === "U") {
+				item.status = "D";
+			}
 		}
-		
+				
 		return true;
 	});
 }

@@ -14,6 +14,35 @@
 
 <script type="text/javascript">
 
+	var dropdownLocationValue = [
+		"서울",
+		"경기",
+		"인천",
+		"부산",
+		"대구",
+		"광주",
+		"대전",
+		"울산",
+		"세종",
+		"강원",
+		"충북",
+		"충남",
+		"전북",
+		"전남",
+		"경북",
+		"경남",
+		"제주"
+	];
+	
+	var schoolLevel = [
+		["초등학교", "초", "elementary school"],
+		["중학교", "중", "middle school"],
+		["고등학교", "고", "고교", "검정고시", "high school", "ged"],
+		["전문대학", "junior college", "community college", "associate"],
+		["대학교", "대학", "방통대", "학점은행", "독학사", "university", "college", "bachelor"],
+		["대학원(석사)", "대학원(박사)", "graduate school(master)", "graduate school(phd)", "graduate school(ph.d)"]
+	];
+
 	var submit;	// 제출 여부
 	
 	var recruitVo = {
@@ -111,6 +140,15 @@
 		updatePage();			// 재렌더
 	}
 	
+	function locationDropDown(name) {
+		
+		var $row = $j("#"+name);
+		
+		dropdownLocationValue.forEach(function(item) {
+			$j('<option>', {value: item, text: item}).appendTo($row);
+		});			
+	}
+	
 	function updatePage() {
 		// 인적사항 영역
 		$j("#name").val(recruitVo.name);
@@ -165,7 +203,7 @@
 			
 			var educationHtml = 
 				'<tr>' +
-					'<td><input type="checkbox" id="eduChk_' +rowNum + '" data-index=' + i + '></td>' +
+					'<td id="eduChk"><input type="checkbox" id="eduChk_' +rowNum + '" data-index=' + i + '></td>' +
 					'<td>' +
 						'<input type="text" id="eduStartPeriod_' +rowNum + '" name="eduStartPeriod_' +rowNum + '" data-index=' + i + '><br>~<br>' +
 						'<input type="text" id="eduEndPeriod_' +rowNum + '" name="eduEndPeriod_' +rowNum + '" data-index=' + i + '>' +
@@ -179,26 +217,10 @@
 						'</select>' +
 					'</td>' +
 					'<td>' +
-						'<input id="eduSchoolName_' +rowNum + '" name="eduSchoolName_' +rowNum + '" type="text" data-index=' + i + '>' +
+						'<input id="eduSchoolName_' +rowNum + '" name="eduSchoolName_' +rowNum + '" type="text" data-index=' + i + ' title="가능한 학교급: \n- ' + schoolLevel.join("\n- ") +'">' +
 						'<select id="eduLocation_' +rowNum + '" name="eduLocation_' +rowNum + '" data-index=' + i + '>' +
 							'<option value="">미선택</option>' +
-							'<option value="서울">서울</option>' +
-							'<option value="경기">경기</option>' +
-							'<option value="인천">인천</option>' +
-							'<option value="부산">부산</option>' +
-							'<option value="대구">대구</option>' +
-							'<option value="광주">광주</option>' +
-							'<option value="대전">대전</option>' +
-							'<option value="울산">울산</option>' +
-							'<option value="세종">세종</option>' +
-							'<option value="강원">강원</option>' +
-							'<option value="충북">충북</option>' +
-							'<option value="충남">충남</option>' +
-							'<option value="전북">전북</option>' +
-							'<option value="전남">전남</option>' +
-							'<option value="경북">경북</option>' +
-							'<option value="경남">경남</option>' +
-							'<option value="제주">제주</option>' +
+							
 						'</select>' +
 					'</td>' +
 					'<td><input id="eduMajor_' +rowNum + '" name="eduMajor_' +rowNum + '" type="text" data-index=' + i + '></td>' +
@@ -207,6 +229,8 @@
 			
 			// 테이블 행 추가
 			$j("#educationList").append(educationHtml);
+			
+			locationDropDown("eduLocation_" + rowNum);
 			
 			// 추가한 행에 값 넣기
 			$j("#eduStartPeriod_" + rowNum).val(item.startPeriod);
@@ -244,7 +268,7 @@
 			
 			var careerHtml = 
 				'<tr>' +
-            		'<td><input id="carChk_' + rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+            		'<td id="carChk"><input id="carChk_' + rowNum + '" type="checkbox" data-index=' + i + '></td>' +
             		'<td>' +
                 		'<input type="text" id="carStartPeriod_' + rowNum + '" name="carStartPeriod_' + rowNum + '" data-index=' + i + '><br>~<br>' +
 		                '<input type="text" id="carEndPeriod_' + rowNum + '" name="carEndPeriod_' + rowNum + '" data-index=' + i + '>' +
@@ -291,7 +315,7 @@
 			
 			var certificateHtml = 
 				'<tr>' +
-        			'<td><input id="certChk_'+ rowNum + '" type="checkbox" data-index=' + i + '></td>' +
+        			'<td id="certChk"><input id="certChk_'+ rowNum + '" type="checkbox" data-index=' + i + '></td>' +
             		'<td><input id="certQualifiName_'+ rowNum +'" name="certQualifiName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
             		'<td><input id="certAcquDate_' + rowNum + '" name="certAcquDate_' + rowNum + '" type="text" data-index=' + i + '></td>' +
             		'<td><input id="certOrganizeName_' + rowNum + '" name="certOrganizeName_' + rowNum + '" type="text" data-index=' + i + '></td>' +
@@ -314,7 +338,11 @@
 			$j("input[type='text']").prop("readonly", true);
 			
 			// 드랍다운, 체크박스, 버튼들 비활성화
-			$j("select, input[type='checkbox'], input[type='button']").prop("disabled", true);
+			$j("select").prop("disabled", true);
+			
+			$j("[id*='Chk']").hide();
+			
+			$j("input[type='checkbox'], input[type='button']").hide();
 		}
 	}
 	
@@ -326,7 +354,7 @@
 			return false;
 		}
 			
-		var validEducationList = validationEducationList(recruitVo, educationList);
+		var validEducationList = validationEducationList(recruitVo, educationList, schoolLevel);
 		if(!validEducationList.valid) {
 			alert(validEducationList.message);
 			focusKey(validEducationList.focus);
@@ -359,13 +387,14 @@
 	}
 	
 	function sendRecruit() {
-		
+		$j("input[type='button']").prop("disabled", true);
 		// 현재 입력된 데이터 가져오기 -> 읽어왔던 값과 비교해서 CRUD중 어떤 상태인지 넣기
 		//			새로운 값이다 -> C / 기존 값이다 -> R(기본 값이므로 따로 처리X) / 기존과 다르다 -> U / 삭제된 값이다 -> D(하지망 D의 경우 삭제 버튼에서 처리하므로 생각X)
 		
 		syncListFromTable();	
 		
 		if(!validationRecruitForm()) {
+			$j("input[type='button']").prop("disabled", false);
 			return;
 		}
 		
@@ -408,15 +437,19 @@
 					if (Array.isArray(data.errorCertificateList))	messages = messages.concat(data.errorCertificateList);
 
 					alert(messages.join("\n"));
+					$j("input[type='button']").prop("disabled", false);
 				}
 				
 			},
 			error: function(jqXHR, textStatus, errorThrown) {
 			   	alert("실패");
+				$j("input[type='button']").prop("disabled", false);
 			}
 		});		
 	}
 	$j(document).ready(function(){
+		
+		locationDropDown("location");
 		
 		$j.ajax({
 			url: "/recruit/mainContent.do",
@@ -547,14 +580,12 @@
 		
 		// 저장 버튼
 		$j("#saveBtn").on("click", function() {
-			
 			submit = "N";
 			sendRecruit();
 		});
 		
 		// 제출 버튼
 		$j("#submitBtn").on("click", function() {
-			
 			submit = "Y";
 			sendRecruit();
 		});
@@ -598,23 +629,6 @@
 					<select id="location" name="location">
 						<option value="">미선택</option>
 						<option value="전국">전국</option>
-						<option value="서울">서울</option>
-						<option value="경기">경기</option>
-						<option value="인천">인천</option>
-						<option value="부산">부산</option>
-						<option value="대구">대구</option>
-						<option value="광주">광주</option>
-						<option value="대전">대전</option>
-						<option value="울산">울산</option>
-						<option value="세종">세종</option>
-						<option value="강원">강원</option>
-						<option value="충북">충북</option>
-						<option value="충남">충남</option>
-						<option value="전북">전북</option>
-						<option value="전남">전남</option>
-						<option value="경북">경북</option>
-						<option value="경남">경남</option>
-						<option value="제주">제주</option>
 					</select>
 				</td>
 				<td align="center">근무형태</td>
@@ -650,7 +664,7 @@
 			
 			<table align='center' border="1" id="educationList">
 				<tr>
-					<td width="24"></td>
+					<td id="eduChk" width="24"></td>
 					<td align="center" width="181">재학기간</td>
 					<td align="center" width="53">구분</td>
 					<td align="center" width="181">학교명(소재지)</td>
@@ -670,7 +684,7 @@
 			
 			<table align='center' border="1" id="careerList">
 				<tr>
-					<td width="24"></td>
+					<td id="carChk" width="24"></td>
 					<td align="center" width="181">근무기간</td>
 					<td align="center" width="181">회사명</td>
 					<td align="center" width="181">부서/직급/직책</td>
@@ -688,7 +702,7 @@
 			
 			<table align='center' border="1" id="certificateList">
 				<tr>
-					<td width="24"></td>
+					<td id="certChk" width="24"></td>
 					<td align="center" width="181">자격증명</td>
 					<td align="center" width="181">취득일</td>
 					<td align="center" width="181">발행처</td>

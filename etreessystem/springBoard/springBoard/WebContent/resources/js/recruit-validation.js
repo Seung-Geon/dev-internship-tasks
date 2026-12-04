@@ -30,7 +30,7 @@ function validationRecruitVo(recruitVo) {
 		return {
 			valid: false, 
 			message: "인적사항이 존재하지 않습니다.",
-			focus: ""
+			focus: "name"
 		};
 	}
 	
@@ -112,7 +112,7 @@ function validationRecruitVo(recruitVo) {
 		};
 	}
 	//var phoneRegex = /^\d{11}$/;
-	var phoneRegex = /^\d{3}-?\d{4}-?\d{4}$/;
+	var phoneRegex = /^010-?\d{4}-?\d{4}$/;
 	if(!phoneRegex.test(phone)) {
 		return {
 			valid: false, 
@@ -208,14 +208,14 @@ function validationRecruitVo(recruitVo) {
 		return {
 			valid: false,
 			message: "제출이 공란입니다. 저장 또는 제출 버튼을 눌러주세요.",
-			focus: ""
+			focus: "saveBtn"
 		};
 	}
 	if (submit !== "Y" && submit !== "N") {
 		return {
 			valid: false,
 			message: "제출은 'Y' 또는 'N'만 가능합니다.",
-			focus: ""
+			focus: "saveBtn"
 		};
 	}
 	
@@ -228,27 +228,93 @@ function validationRecruitVo(recruitVo) {
 
 // yyyyMMdd의 유효성 검증
 function isValidBirth(birthStr) {
-	var regex = /^(19|20)\d{2}\.?(0[1-9]|1[0-2])\.?(0[1-9]|[12]\d|3[01])$/;
 	
-	if(!regex.test(birthStr)) {
+	var birthStrArr = birthStr.split(".");
+	
+	if (birthStrArr.length === 1) {
+		if(birthStr.length !== 8) {
+			
+			var year = birthStr.substring(0, 4);
+			var month = birthStr.substring(4, 6);
+			var day = birthStr.substring(6)
+			
+			return {
+				valid: false,
+				message: "생일 입력이 잘못되었습니다. \n- 년: " + year +"\n- 월: "+ month +"\n- 일: " + day
+			};
+		}
+	} else if (birthStrArr.length === 3) {
+		
+		if(birthStrArr[0].length !== 4) {
+			return {
+				valid: false,
+				message: "생일 입력이 잘못되었습니다.\n태어난 년도를 4자리 숫자로 입력해주세요.\n현재 입력값:" + birthStrArr[0]
+			};
+		}
+		
+		if(birthStrArr[1].length !== 2) {
+			return {
+				valid: false,
+				message: "생일 입력이 잘못되었습니다.\n태어난 월은 2자리 숫자로 입력해주세요. \n현재 입력값: " +birthStrArr[1]
+			};			
+		}
+		
+		if(birthStrArr[2].length !== 2) {
+			return {
+				valid: false,
+				message: "생일 입력이 잘못되었습니다.\n태어난 일은 2자리 숫자로 입력해주세요. \n현재 입력값: " +birthStrArr[2]
+			};			
+		}
+	} else {
 		return {
-			valid: false, 
-			message: "생년월일 입력 양식은 yyyyMMdd 또는 yyyy.MM.dd(ex: 20000307 또는 2000.03.07)입니다. (1900~2099년까지 입력 가능합니다.)"
+			valid: false,
+			message: "생년월일의 형식은 yyyyMMdd 또는 yyyy.MM.dd입니다. \n(현재: " + birthStrArr.join(" ") + ")"
+		}
+	}
+	
+	var digits = birthStr.replace(/\./g, "");
+	
+	if (!/^\d{8}$/.test(digits)) {
+		return {
+			valid: false,
+			message: "생년월일은 숫자만 입력해주세요. (현재: " + birthStr + ")"
 		};
 	}
-	var digits = birthStr.replace(/\./g, "");
+	
 	
 	var year = parseInt(digits.substring(0, 4), 10);
 	var month = parseInt(digits.substring(4, 6), 10);
 	var day = parseInt(digits .substring(6, 8), 10);
 	
+	var reasons = [];
+	if (year < 1900 || year > 2999) {
+		reasons.push("년도: 1900 ~ 2999년만 가능합니다. (현재: " + year + ")")
+	}
+	if (month < 1 || month > 12) {
+		reasons.push("월: 01~12만 가능합니다. (현재: " + digits.substring(4, 6) + ")");
+	}
+	if (day < 1 || day > 31) {
+		reasons.push("일: 01~31일만 가능합니다. (현재: " + digits.substring(6, 8) + ")");
+	}
+	
+	if(reasons.length > 0) {
+		return {
+			valid: false,
+			message: "생년월일 입력이 올바르지 않습니다.\n- " + reasons.join("\n- ") + "\n입력값: " + birthStr
+		}
+	}
+	
+	
 	var date = new Date(year, month - 1, day);
 	
 	var valid = (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day);
 	if(!valid) {
+		var lastDay = new Date(year, month, 0).getDate();
 		return {
 			valid: false, 
-			message: (valid ? "" : "실존하는 날짜를 입력해주세요")
+			message: year + "년 " + month + "월은 " + lastDay + "일까지만 존재합니다.\n"
+				+ "입력값 " + birthStr + "은(는) 실존하지 않는 날짜입니다.\n"
+				+ "현재 입력값: " + day + "일"
 		};
 	}
 	
@@ -256,9 +322,14 @@ function isValidBirth(birthStr) {
 	var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 	
 	if(date > today) {
+		var mm = String(today.getMonth() + 1);
+		var dd = String(today.getDate());
+		if (mm.length === 1) t = "0" + mm;
+		if (dd.length === 1) d = "0" + dd;
 		return {
 			valid: false, 
-			message: "미래는 입력할 수 없습니다."
+			message: birthStr + "은(는) 미래 날짜입니다.\n"
+				+ "오늘(" + today.getFullYear() + "." + mm + "." + dd + ") 이전의 날짜를 입력해주세요."
 		};
 	}
 	
@@ -282,7 +353,7 @@ function isValidBirth(birthStr) {
 * @param {string} education.status CRUD 중 하나 해당 행의 작업을 표시
 * @returns {{ valid: boolean, message: string, focus: string }}
  */
-function validationEducationList(recruitVo, educationList) {
+function validationEducationList(recruitVo, educationList, schoolLevel) {
 	if (!Array.isArray(educationList)) {
 		return {
 			valid: false,
@@ -316,7 +387,7 @@ function validationEducationList(recruitVo, educationList) {
 		return {
 			valid: false,
 			message: "학력 정보를 1개 이상 입력해주세요",
-			focus: ""
+			focus: "eduStartPeriod_1"
 		};
 	}
 	
@@ -353,7 +424,8 @@ function validationEducationList(recruitVo, educationList) {
 		
 		periods.push({
 			start: toYearMonthNumber(startPeriod),
-			end: toYearMonthNumber(endPeriod)
+			end: toYearMonthNumber(endPeriod),
+			rowNum: rowNum
 		})
 		
 		// 입학일
@@ -368,16 +440,16 @@ function validationEducationList(recruitVo, educationList) {
 		if(!validStartPeriod.valid) {
 			return {
 				valid: false,
-				message: validStartPeriod.message,
+				message: "입학일의 " + validStartPeriod.message,
 				focus: "eduStartPeriod_" + rowNum
 			}
 		}
 		
-		var validBirthStartperiod = isValidPeriodOrder(birth, startPeriod);
-		if(!validBirthStartperiod.valid) {
+		var validBirthStartPeriod = isValidPeriodOrder(birth, startPeriod);
+		if(!validBirthStartPeriod.valid) {
 			return {
 				valid: false,
-				message: "입학일이 지원자의 생일보다 빠를 수 없습니다.",
+				message: "입학일이 지원자의 생일보다 빠르거나 같을 수 없습니다.",
 				focus: "eduStartPeriod_" + rowNum
 			}
 		}
@@ -390,13 +462,31 @@ function validationEducationList(recruitVo, educationList) {
 				focus: "eduEndPeriod_" + rowNum
 			};
 		}
-		var validEndPeriod = isValidYearMonth(endPeriod, true);
+		
+		var checkDivision = division === "재학" ? true : false;
+		var validEndPeriod = isValidYearMonth(endPeriod, checkDivision);
 		if(!validEndPeriod.valid) {
 			return {
 				valid: false,
-				message: validEndPeriod.message,
+				message: "졸업(졸업예정/중퇴)일의 " + validEndPeriod.message,
 				focus: "eduEndPeriod_" + rowNum
 			};
+		}
+		
+		// 재학 중이면 endPeriod에 과거의 값이 들어가면 안된다.
+		if(checkDivision) {
+			var ymNum = toYearMonthNumber(endPeriod);
+			var now = new Date();
+			var currentYmNum = now.getFullYear() * 100 + (now.getMonth() + 1);
+			
+			if (ymNum < currentYmNum) {
+				return {
+					valid: false,
+					message: "재학중인 학교의 종료일은 과거가 될 수 없습니다. 졸업 예정일을 입력해주세요.",
+					focus: "eduEndPeriod_" + rowNum
+				};
+			}
+			
 		}
 		
 		// 입학 졸업 역전 확인
@@ -444,14 +534,24 @@ function validationEducationList(recruitVo, educationList) {
 			};
 		}
 		
-		var schoolNameRegex = /^[가-힣a-zA-Z][가-힣a-zA-Z0-9_()&.,/ -]+$/;
+		var schoolNameRegex = /^[가-힣a-zA-Z0-9_()&.,/ -]+$/;
 		if(!schoolNameRegex.test(schoolName)) {
 			return {
 				valid: false,
-				message: "학교명은 한글, 영문, 숫자, 특수문자(공백, '-', '_', '(', ')', '&', ',', '.', '/')로 입력해주세요(시작은 한글 또는 영어로 시작해야합니다.)",
+				message: "학교명은 한글, 영문, 숫자, 특수문자(공백, '-', '_', '(', ')', '&', ',', '.', '/')로 입력해주세요.",
 				focus: "eduSchoolName_" + rowNum
 			};
 		}
+		
+		var validSchoolLevel = schoolLevelCheck(schoolName, schoolLevel);
+		if(!validSchoolLevel.valid) {
+			return {
+				valid: false,
+				message: validSchoolLevel.message,
+				focus: "eduSchoolName_" + rowNum
+			};
+		}
+		
 		
 		// 소재지
 		if (isBlankValue(location)) {
@@ -492,11 +592,11 @@ function validationEducationList(recruitVo, educationList) {
 			};
 		}
 		
-		var majorRegex = /^[가-힣a-zA-Z ·&\/\-()]+$/;
+		var majorRegex = /^[가-힣a-zA-Z0-9 ·&\/\-()]+$/;
 		if(!majorRegex.test(major)) {
 			return {
 				valid: false,
-				message: "전공은 한글, 영문 및 기본 기호(·, &, /, -, ())만 입력할 수 있습니다.",
+				message: "전공은 한글, 영문, 숫자 및 기본 기호(·, &, /, -, ())만 입력할 수 있습니다.",
 				focus: "eduMajor_" + rowNum
 			};
 		}
@@ -530,11 +630,12 @@ function validationEducationList(recruitVo, educationList) {
 		}
 	}
 	
-	if(hasOverLappingPeriods(periods)) {
+	var overLapping = hasOverLappingPeriods(periods);
+	if(overLapping.valid) {
 		return {
 			valid: false,
 			message: "학력 기간이 서로 겹칩니다. 기간을 확인해주세요",
-			focus: ""
+			focus: "eduEndPeriod_" + overLapping.focus
 		};
 	}
 	
@@ -554,6 +655,45 @@ function isBlankEducationRow(item) {
 		&& isBlankValue(item.division) && isBlankValue(item.schoolName)
 		&& isBlankValue(item.location) && isBlankValue(item.major)
 		&& isBlankValue(item.grade);
+}
+
+function schoolLevelCheck(schoolName, schoolLevel) {
+	
+	var check = false;
+	
+	var lowerSchoolName = (schoolName || "").toLowerCase();
+	
+	schoolLevel.flat().forEach(function (level) {
+		if (lowerSchoolName.indexOf(level) !== -1) {
+			check = true;
+		}
+	});
+	
+	//대학원인 경우 석사과정인지 박서과정인지 입력
+	if(lowerSchoolName.indexOf("대학원") !== -1 || lowerSchoolName.indexOf("graduate schooluate") !== -1) {
+		
+		var schoolNameRegex = /^(?:대학원\((석사|박사)\)|graduate school\((?:master|phd|ph\.d)\))$/
+		if(!schoolNameRegex.test(lowerSchoolName)) {
+			return {
+				valid: false, 
+				message: "대학원의 경우 '대학원(석사)'와 같이 과정도 입력해주세요"
+			};
+		}
+	}
+	
+	
+	if (!check) {
+		return {
+			valid: false,
+			message: "학교급(초등학교, 중학교, 고등학교, 대학교 등)을 포함한 전체 학교명을 입력해 주세요.\n(입력 가능한 학교급은 입력칸에 마우스를 올리면 확인할 수 있습니다.)"
+		};
+	} else {
+		return {
+			valid: true,
+			message : ""
+		};
+	}
+	
 }
 
 /**
@@ -580,9 +720,23 @@ function validationCareerList(recruitVo, careerList) {
 	// 경력 활성 항목 확인
 	var activeCount = 0;
 	for (var i = 0; i < careerList.length; i++) {
-		if (careerList[i] && careerList[i].status !== "D" && careerList[i].status !== "X") {
-			activeCount++;
+		var item = careerList[i];
+		
+		if (!item) {
+			continue;
 		}
+		
+		if(item.status === "D" || item.status == "X"){
+			continue;
+		}
+		
+		if (isBlankValue(item.startPeriod) && isBlankValue(item.endPeriod) && 
+			isBlankValue(item.compName) && isBlankValue(item.task) && 
+			isBlankValue(item.location)) {
+			continue;
+		}
+			
+		activeCount++;
 	}
 
 	// 경력이 0개면 확인할 이유 X
@@ -621,7 +775,8 @@ function validationCareerList(recruitVo, careerList) {
 		
 		periods.push({
 			start: toYearMonthNumber(startPeriod),
-			end: toYearMonthNumber(endPeriod)
+			end: toYearMonthNumber(endPeriod),
+			rowNum: rowNum
 		});
 		
 		// 입사일
@@ -636,7 +791,7 @@ function validationCareerList(recruitVo, careerList) {
 		if(!validStartPeriod.valid) {
 			return {
 				valid: false,
-				message: validStartPeriod.message,
+				message: "입사일의 " + validStartPeriod.message,
 				focus: "carStartPeriod_" + rowNum
 			}
 		}
@@ -645,7 +800,7 @@ function validationCareerList(recruitVo, careerList) {
 		if(!validBirthStartPeriod.valid) {
 			return {
 				valid: false,
-				message: "입사일이 생일보다 바를 수 없습니다.",
+				message: "입사일이 생일보다 빠르거나 같을 수 없습니다.",
 				focus: "carStartPeriod_" + rowNum
 			}
 		}
@@ -659,11 +814,11 @@ function validationCareerList(recruitVo, careerList) {
 				focus: "carEndPeriod_" + rowNum
 			};
 		}
-		var validEndPeriod = isValidYearMonth(endPeriod, true);
+		var validEndPeriod = isValidYearMonth(endPeriod, false);
 		if(!validEndPeriod.valid) {
 			return {
 				valid: false,
-				message: validEndPeriod.message,
+				message: "퇴사일의 " + validEndPeriod.message,
 				focus: "carEndPeriod_" + rowNum
 			};
 		}
@@ -708,7 +863,7 @@ function validationCareerList(recruitVo, careerList) {
 		if (jamoRegex.test(task)) {
 			return {
 				valid: false,
-				message: "직무에 자음 또는 모음 단독 문자는 입력할 수 없습니다.",
+				message: "부서/직급/직책에 자음 또는 모음 단독 문자는 입력할 수 없습니다.",
 				focus: "carTask" + rowNum
 			};
 		}
@@ -718,6 +873,15 @@ function validationCareerList(recruitVo, careerList) {
 			return {
 				valid: false,
 				message: "부서/직급/직책에 허용되지 않는 특수문자가 포함되어 있습니다.(한글, 영어, 숫자, 특수문자('/', '()', '-', '·', '&'))(시작은 한글 또는 영문으로 시작해야합니다.)",
+				focus: "carTask_" + rowNum
+			}
+		}
+		
+		var taskCnt = task.split("/").length;
+		if(taskCnt !== 3) {
+			return {
+				valid: false,
+				message: "/를 이용해 부서, 직급, 직책을 구분해 3단계로 입력해주세요(ex: SW팀/사원/1년차)",
 				focus: "carTask_" + rowNum
 			}
 		}
@@ -750,11 +914,12 @@ function validationCareerList(recruitVo, careerList) {
 		}
 	}
 	
-	if(hasOverLappingPeriods(periods)) {
+	var overLapping = hasOverLappingPeriods(periods);
+	if(overLapping.valid) {
 		return {
 			valid: false,
 			message: "경력 기간이 서로 겹칩니다. 기간을 확인해주세요",
-			focus: ""
+			focus: "carStartPeriod_" + overLapping.focus
 		};
 	}
 
@@ -778,9 +943,21 @@ function validationCertificateList(recruitVo, certificateList) {
 	// 자격증 활성 항목 확인
 	var activeCount = 0;
 	for (var i = 0; i < certificateList.length; i++) {
-		if (certificateList[i] && certificateList[i].status !== "D" && certificateList[i].status !== "X") {
-			activeCount++;
+		var item = certificateList[i];
+		
+		if (!item) {
+			continue;
 		}
+		
+		if(item.status === "D" || item.status === "X") {
+			continue;
+		}
+		
+		if(isBlankValue(item.qualifiName) && isBlankValue(item.acquDate) && isBlankValue(item.organizeName)) {
+			continue;
+		}
+		
+		activeCount++;
 	}
 
 	// 자격증이 0개면 확인할 이유 X
@@ -856,16 +1033,16 @@ function validationCertificateList(recruitVo, certificateList) {
 		if(!validAcquDate.valid) {
 			return {
 				valid: false,
-				message: validAcquDate.message,
+				message: "자격증 취득일의 " + validAcquDate.message,
 				focus: "certAcquDate_" + rowNum
 			};
 		}
 
 		var validBirthAcquDate = isValidPeriodOrder(birth, acquDate)
-		if(!validBirthAcquDate) {
+		if(!validBirthAcquDate.valid) {
 			return {
 				valid: false,
-				message: "자격증 취득일이 생일보다 빠를 수 없습니다.",
+				message: "자격증 취득일이 생일보다 빠르거나 같을 수 없습니다.",
 				focus: "certAcquDate_" + rowNum
 			};
 		}
@@ -919,15 +1096,67 @@ function isBlankValue(v) {
  * @returns {{ valid: boolean, message: string }}
  */
 function isValidYearMonth(ymStr, allowFuture) {
-	// TODO: 마침표(.) 허용/필수 및 연도 범위 필요 시 조정
-	var regex = /^(19|20)\d{2}\.?(0[1-9]|1[0-2])$/;
-	if (!regex.test(ymStr)) {
+	var parts = ymStr.split(".");
+	
+	if (parts.length === 1) {
+		if (ymStr.length !== 6) {
+			var year = ymStr.substring(0, 4);
+			var month = ymStr.substring(4);
+
+			return {
+				valid: false,
+				message: "년월 입력시 자릿수를 맞춰주세요. \n(년도: 4자리, 월: 2자리)\n- 년: " + year +"\n- 월: "+ month
+			};
+		}
+	}
+	else if (parts.length === 2) {
+		if(parts[0].length !== 4) {
+			return {
+				valid: false,
+				message: "년도는 4자리로 입력해주세요. (현재: " + parts[0] + ")"
+			};
+		}
+		if(parts[1].length !== 2) {
+			return {
+				valid: false,
+				message: "월은 2자리로 입력해주세요. (현재: " + parts[1] + ")"				
+			};
+		}
+	} else {
 		return {
 			valid: false,
-			message: "연월 입력 양식은 yyyyMM 또는 yyyy.MM(ex: 202403 또는 2024.03)입니다."
+			message: "년월까지만 입력해주세요.(yyyyMM 또는 yyyymm)\n 현재 입력값: " + parts.join(" ")
 		};
 	}
+	
+	var digits = ymStr.replace(/\./g, "");
+	if(!/^\d{6}$/.test(digits)) {
+		return {
+			valid: false,
+			message: "년월은 숫자만 입력해주세요. (현재: " + ymStr + ")"
+		};
+	}
+	
+	var year = parseInt(digits.substring(0, 4), 10);
+	var month = parseInt(digits.substring(4, 6), 10);
+	
+	var reasons = [];
+	if (year < 1900 || year > 2999) {
+		reasons.push("년도: 1900 ~ 2999년만 가능합니다. (현재: " + year + ")")
+	}
+	if (month < 1 || month > 12) {
+		reasons.push("월: 01~12만 가능합니다. (현재: " + digits.substring(4, 6) + ")");
+	}
 
+	if(reasons.length > 0) {
+		return {
+			valid: false,
+			message: "입력이 올바르지 않습니다.\n- " + reasons.join("\n- ") + "\n입력값: " + ymStr
+		};
+	}
+	
+	
+	// 미래 허용
 	var allowFutureFlag = Boolean(allowFuture);
 	if (!allowFutureFlag) {
 		var ymNum = toYearMonthNumber(ymStr);
@@ -938,7 +1167,7 @@ function isValidYearMonth(ymStr, allowFuture) {
 		if (ymNum > currentYmNum) {
 			return {
 				valid: false,
-				message: "미래 연월은 입력할 수 없습니다."
+				message: "미래 연월은 입력할 수 없습니다.\n(현재 연월: " + currentYmNum + ")"
 			};
 		}		
 	}
@@ -998,7 +1227,10 @@ function isValidPeriodOrder(startYm, endYm) {
  */
 function hasOverLappingPeriods(periods) {
 	if(!Array.isArray(periods) || periods.length < 2) {
-		return false;
+		return {
+			valid: false, 
+			focus: ""
+		};
 	}
 	
 	// 시작 연월 기준 오름 차순 복사 정렬
@@ -1014,9 +1246,15 @@ function hasOverLappingPeriods(periods) {
 		var next = sorted[i+1];
 		
 		if(current.end > next.start) {
-			return true;
+			return {
+				valid: true, 
+				focus: String(current.rowNum)
+			};
 		}
 	}
 	
-	return false;
+	return {
+		valid: false, 
+		focus: ""
+	};
 }

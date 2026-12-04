@@ -1,6 +1,5 @@
 package com.spring.board.service.impl;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -56,46 +55,7 @@ public class RecruitServiceImpl implements RecruitService {
 			List<CertificateVo> certificateList = recruitDao.selectCertificateList(seq);
 			recruit.setCertificateList(certificateList);
 						
-			Calendar now = Calendar.getInstance();
-			String today = new SimpleDateFormat("yyyyMM").format(now.getTime());
-			
-			StringBuilder totalEducationPeriod = new StringBuilder();
-			
-			String latestEndPeriod = "";
-			int latestIdx = -1;
-			
-			if(!educationList.isEmpty()) {
-				for(int i = 0; i < educationList.size(); i++) {
-					EducationVo item = educationList.get(i);
-				
-					String endPeriod = trimToEmpty(item.getEndPeriod()).replace(".", "");
-				
-					if(isBlank(endPeriod)) {
-						endPeriod = today;
-					}
-    
-			    	if(endPeriod.compareTo(latestEndPeriod) > 0) {
-			    		latestEndPeriod = endPeriod;
-			    		latestIdx = i;
-			    	}
-				}
-				EducationVo latestEducation = educationList.get(latestIdx);
-				String educationYears = inferEducationYears(latestEducation.getSchoolName(), latestEducation.getMajor());
-
-				totalEducationPeriod.append(latestEducation.getSchoolName());
-
-				if(!isBlank(educationYears)) {
-					totalEducationPeriod.append("(").append(educationYears).append(")");
-				}
-
-				totalEducationPeriod.append(" ").append(latestEducation.getDivision());
-
-				
-			} else {
-				totalEducationPeriod.append("학력 없음");
-			}
-						
-			recruit.setTotalEducationPeriod(totalEducationPeriod.toString());
+			recruit.setTotalEducationPeriod(findHighestEdu(educationList));
 			
 			
 			StringBuilder totalCareerPeriod = new StringBuilder();
@@ -109,7 +69,6 @@ public class RecruitServiceImpl implements RecruitService {
 				
 				for (CareerVo item : careerList) {
 					
-					String endPeriod = trimToEmpty(item.getEndPeriod()).replace(".", "");
 
 					int startYm = toYearMonthNumber(trimToEmpty(item.getStartPeriod()));
 					int endYm = toYearMonthNumber(trimToEmpty(item.getEndPeriod()));;
@@ -176,7 +135,7 @@ public class RecruitServiceImpl implements RecruitService {
 	@Override
 	@Transactional
 	public Map<String, Object> saveRecruit(RecruitMainVo recruit) {
-		// TODO Auto-generated method stub
+		
 		Map<String, Object> results = new HashMap<>();
 		
 		RecruitVo recruitVo = recruit.getRecruitVo();
@@ -185,9 +144,11 @@ public class RecruitServiceImpl implements RecruitService {
 		List<CertificateVo> certificateList = recruit.getCertificateList();
 
 		
-		if (selectSamePhone(recruitVo.getName(), recruitVo.getPhone())) {
+		if (!selectSamePhone(recruitVo.getName(), recruitVo.getPhone())) {
 			results.put("success", "N");
 			results.put("message", "이미 사용된 전화번호입니다.");
+			
+			return results;
 		}
 		
 		RecruitVo recruitTempVo = recruitDao.selectRecruit(recruitVo);	// 있는지 확인
@@ -429,77 +390,98 @@ public class RecruitServiceImpl implements RecruitService {
 	 * 학교명(학교급)과 전공을 기반으로 제도상 이수 연한(년제)을 추정합니다.
 	 * 표기용 휴리스틱이며, 판별이 어려운 경우 빈 문자열을 반환합니다.
 	 */
-	private String inferEducationYears(String schoolName, String major) {
-		if (isBlank(schoolName)) {
-			return "";
+	private String findHighestEdu(List<EducationVo> eduList) {
+		if (eduList == null || eduList.isEmpty()) {
+			return "학력 없음";
 		}
-
-		String name = schoolName.replaceAll("\\s+", "").toLowerCase();
-		String majorName = isBlank(major) ? "" : major.replaceAll("\\s+", "").toLowerCase();
-
-		// 대학원(석사/박사)은 년제가 일정하지 않아 표기하지 않는다.
-		if (name.contains("대학원") || name.contains("graduateschool")) {
-			return "";
-		}
-
-		// 학교명에 의/치/한의/약/수의 계열이 드러난 경우 6년제
-		if (name.contains("의과대학") || name.contains("치과대학") || name.contains("한의과대학")
-					|| name.contains("약학대학") || name.contains("수의과대학")
-					|| name.contains("의대") || name.contains("치대") || name.contains("한의대")
-					|| name.contains("약대") || name.contains("수의대")) {
-			return "6년제";
-		}
-
-		// 초등학교 6년제
-		if (name.contains("초등학교") || name.contains("초등")
-					|| name.contains("elementary") || name.contains("primaryschool")) {
-			return "6년제";
-		}
-
-		// 중학교 3년제
-		if (name.contains("중학교") || name.contains("중등")
-					|| name.contains("middleschool") || name.contains("juniorhigh")) {
-			return "3년제";
-		}
-
-		// 고등학교 계열(일반고/마이스터고/특성화고/과학고/영재고/외국어고 등) 3년제
-		if (name.contains("고등학교") || name.contains("고교") || name.endsWith("고")
-					|| name.contains("highschool")) {
-			return "3년제";
-		}
-
-		// 전문대학/전문대/기능대학/폴리텍 등 2년제(3년제 과정도 있으나 대표값 사용)
-		if (name.contains("전문대학") || name.contains("전문대") || name.contains("기능대학")
-					|| name.contains("초급대학") || name.contains("폴리텍")) {
-			return "2년제";
-		}
-
-		// 4년제 대학/대학교(+영문 University): 전공에 따라 년제가 달라진다.
-		if (name.contains("university") || name.contains("대학교") || name.contains("대학")) {
-
-			// 의·치·한의·약·수의 계열은 6년제
-			if (majorName.contains("의예") || majorName.contains("의학") || majorName.contains("치의")
-						|| majorName.contains("한의") || majorName.contains("약학") || majorName.contains("수의")
-						|| majorName.contains("medicine") || majorName.contains("dentistry") || majorName.contains("dental")
-						|| majorName.contains("pharmacy") || majorName.contains("veterinary")) {
-				return "6년제";
+		
+		int maxScore = 0;
+		String highestEdu = "학력 없음";
+		
+		StringBuilder sb = new StringBuilder();
+		
+		for (EducationVo edu: eduList) {
+			if (edu == null || !"졸업".equals(edu.getDivision())) {
+				continue;
 			}
-
-			// 건축학(건축공학 제외)은 5년제
-			if (majorName.contains("건축학")
-						|| (majorName.contains("architecture") && !majorName.contains("architecturalengineering"))) {
-				return "5년제";
+			
+			String name = edu.getSchoolName();
+			if(name == null || name.trim().isEmpty()) {
+				continue;
 			}
-
-			return "4년제";
+			
+			String lowerName = name.toLowerCase().trim();
+			int currentScore = 0;
+			String currentEdu = "";
+			
+			String endPeriod = edu.getEndPeriod().replace(".", "");
+			String startPeriod = edu.getStartPeriod().replace(".", "");
+			
+			int months = (Integer.parseInt(endPeriod.substring(0,4)) - Integer.parseInt(startPeriod.substring(0,4))) * 12;
+			months += (Integer.parseInt(endPeriod.substring(4)) - Integer.parseInt(startPeriod.substring(4))) + 1; 
+			
+			if (lowerName.contains("대학원") 	|| lowerName.contains("석사") || 
+				lowerName.contains("박사") 	|| lowerName.contains("graduate school") || 
+				lowerName.contains("master") || lowerName.contains("phd") || 
+				lowerName.contains("ph.d")) {
+				
+				currentScore = 6;	
+				if(lowerName.contains("석사") || lowerName.contains("master")) {
+					currentEdu = "대학원(석사)";
+				} 
+				else if(lowerName.contains("박사") || lowerName.contains("phd") || lowerName.contains("ph.d")) {
+					currentEdu = "대학원(박사)";
+				}
+			}
+			
+			// 전문대학
+	        else if (lowerName.contains("전문대학") || lowerName.contains("junior college") || 
+	        		 lowerName.contains("community college") || lowerName.contains("associate")) {
+	            currentScore = 4;
+	            currentEdu = "전문대학(2·3년)";
+	        }
+			
+			// 대학
+	        else if (lowerName.contains("대학교") || lowerName.contains("대학") || 
+	        		 lowerName.contains("방통대") || lowerName.contains("학점은행") || 
+	        		 lowerName.contains("독학사") || lowerName.contains("university") || 
+	        		 lowerName.contains("college") || lowerName.contains("bachelor")) {
+	        	
+	            currentScore = 5;
+	            currentEdu = "대학교(4년)";
+	        }
+			// 고등학교
+			else if (lowerName.contains("고등학교") || lowerName.endsWith("고") || 
+					 lowerName.endsWith("고교") || lowerName.contains("검정고시") || 
+					 lowerName.contains("high school") || lowerName.contains("ged")) {
+				
+				currentScore = 3;
+				currentEdu = "고등학교";
+			}
+			
+			// 중학교
+	        else if (lowerName.contains("중학교") || lowerName.endsWith("중") || lowerName.contains("middle school")) {
+	            currentScore = 2;
+	            currentEdu = "중학교";
+	        }
+	        // 초등학교
+	        else if (lowerName.contains("초등학교") || lowerName.endsWith("초") || lowerName.contains("elementary school")) {
+	            currentScore = 1;
+	            currentEdu = "초등학교";
+	        }
+			
+			if (currentScore > maxScore) {
+				maxScore = currentScore;
+				highestEdu = currentEdu;
+			}
 		}
-
-		// 영문 College 2년제
-		if (name.contains("college")) {
-			return "2년제";
+		
+		
+		if ("학력 없음".equals(highestEdu)) {
+			return highestEdu;
+		} else {
+			return sb.append(highestEdu).append(" 졸업").toString();
 		}
-
-		return "";
 	}
 
 	private boolean isBlank(String value) {
@@ -848,8 +830,8 @@ public class RecruitServiceImpl implements RecruitService {
 			if (isBlank(major)) {
 				results.add("전공이 입력되지 않았습니다.");
 			}
-			else if (!major.matches("^[가-힣a-zA-Z ·&/\\-()]+$")) {
-				results.add("전공은 한글, 영문 및 기본 기호(·, &, /, -, ())만 입력할 수 있습니다.");
+			else if (!major.matches("^[가-힣a-zA-Z0-9 ·&/\\-()]+$")) {
+				results.add("전공은 한글, 영문, 숫자 및 기본 기호(·, &, /, -, ())만 입력할 수 있습니다.");
 			}
 
 			// 학점 --------------------------------

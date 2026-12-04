@@ -131,32 +131,32 @@ public class RecruitController {
 			result.put("success", "NS");
 			result.put("message", "로그인 세션이 없습니다.");
 		}
+		else {
+			String name = recruit.getRecruitVo().getName();
+			String phone = recruit.getRecruitVo().getPhone().replace("-","");
+			loginPhone = loginPhone.replace("-","");
 		
-		String name = recruit.getRecruitVo().getName();
-		String phone = recruit.getRecruitVo().getPhone().replace("-","");
-		loginPhone = loginPhone.replace("-","");
-		
-		if(Objects.equals(name, loginName) && Objects.equals(phone, loginPhone)) {
-			result = recruitService.saveRecruit(recruit);
+			if(Objects.equals(name, loginName) && Objects.equals(phone, loginPhone)) {
+				result = recruitService.saveRecruit(recruit);
 			
-			session.setAttribute("loginPhone", recruit.getRecruitVo().getPhone());
+				session.setAttribute("loginPhone", recruit.getRecruitVo().getPhone());
 			
-			System.out.println(name);
-			System.out.println(phone);
-			System.out.println(loginPhone);
-		} else {
+				System.out.println(name);
+				System.out.println(phone);
+				System.out.println(loginPhone);
+			} else {
 			
-			System.out.println(name);
-			System.out.println(phone);
-			System.out.println(loginPhone);
+				System.out.println(name);
+				System.out.println(phone);
+				System.out.println(loginPhone);
 			
-			result.put("success", "NS");
-			result.put("message", "로그인한 이름/연락처와 인적사항의 이름/연락처가 다릅니다.");
+				result.put("success", "NS");
+				result.put("message", "로그인한 이름/연락처와 인적사항의 이름/연락처가 다릅니다.");
 			
-			session.removeAttribute("loginName");
-			session.removeAttribute("loginPhone");
+				session.removeAttribute("loginName");
+				session.removeAttribute("loginPhone");
+			}
 		}
-		
 	    String callbackMsg = commonUtil.getJsonCallBackString(" ", result);
 	    
 	    System.out.println("callbackMsg::"+callbackMsg);

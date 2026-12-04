@@ -153,9 +153,9 @@
 	<!-- 학력 -->
 	<delete id="deleteEduList" parameterType="java.util.List">
 		DELETE EDUCATION
-		 WHERE EDU_SEQ IN 
-		<foreach collection="list" item="item" open="(" separator=", " close=")">
-			#{item.eduSeq, jdbcType=VARCHAR}
+		 WHERE
+		<foreach collection="list" item="item" separator="OR">
+			(SEQ = #{item.seq, jdbcType=VARCHAR} AND EDU_SEQ = #{item.eduSeq, jdbcType=VARCHAR})
 		</foreach>
 	</delete>
 
@@ -209,15 +209,16 @@
 	             , GRADE 		= #{item.grade, 		jdbcType=VARCHAR}
 	             , LOCATION 	= #{item.location, 		jdbcType=VARCHAR}
 			 WHERE EDU_SEQ 		= #{item.eduSeq, 		jdbcType=VARCHAR}
+			   AND SEQ 			= #{item.seq,			jdbcType=VARCHAR}
 		</foreach>	
 	</update>
 	
 	<!-- 경력 -->
 	<delete id="deleteCarList" parameterType="java.util.List">
 		DELETE CAREER
-		 WHERE CAR_SEQ IN
-		<foreach collection="list" item="item" open="(" separator=", " close=")">
-			#{item.carSeq, jdbcType=VARCHAR}
+		 WHERE
+		<foreach collection="list" item="item" separator="OR">
+			(SEQ = #{item.seq, jdbcType=VARCHAR} AND CAR_SEQ = #{item.carSeq, jdbcType=VARCHAR})
 		</foreach>
 	</delete>
 	
@@ -263,15 +264,16 @@
 		         , END_PERIOD	= #{item.endPeriod, 	jdbcType=VARCHAR}
 		         , TASK			= #{item.task, 			jdbcType=VARCHAR}
 			 WHERE CAR_SEQ 		= #{item.carSeq, 		jdbcType=VARCHAR}
+			   AND SEQ 			= #{item.seq,			jdbcType=VARCHAR}
 		</foreach>
 	</update>
 	
 	<!-- 자격증 -->
 	<delete id="deleteCertList" parameterType="java.util.List">
 		DELETE CERTIFICATE
-		 WHERE CERT_SEQ IN
-		<foreach collection="list" item="item" open="(" separator=", " close=")">
-			#{item.certSeq, jdbcType=VARCHAR}
+		 WHERE 
+		<foreach collection="list" item="item" separator="OR">
+			(SEQ = #{item.seq, jdbcType=VARCHAR} AND CERT_SEQ = #{item.certSeq, jdbcType=VARCHAR})
 		</foreach>
 	</delete>
 
@@ -310,6 +312,7 @@
 		         , ACQU_DATE		= #{item.acquDate, 		jdbcType=VARCHAR}
 		         , ORGANIZE_NAME	= #{item.organizeName, 	jdbcType=VARCHAR}
 			 WHERE CERT_SEQ 		= #{item.certSeq, 		jdbcType=VARCHAR}
+			   AND SEQ 				= #{item.seq,			jdbcType=VARCHAR}
 		</foreach>
 	</update>
 </mapper>

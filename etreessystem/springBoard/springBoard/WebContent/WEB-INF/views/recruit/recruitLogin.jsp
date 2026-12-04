@@ -12,24 +12,56 @@
 	$j(document).ready(function(){
 		$j("#submitBtn").on("click",function() {
 			// 폼을 모두 채웠는지 확인하는 로직 추가 필요!!
+			$j("#submitBtn").prop("disabled", true);
 			
-			var unanswered = $j(".loginForm :input").filter(function() {
-				return $j.trim($j(this).val()) === "";
-			});
-		
-			if(unanswered.length > 0) {
-				alert("모든 항목을 입력해주세요.");
-				unanswered.first().focus();
+			var nameVal = $j("#name").val().trim();
+			var phoneVal = $j("#phone").val().trim();
+			var phoneRegex = /^010-?\d{4}-?\d{4}$/;
+			
+			if(nameVal === undefined || nameVal === null || nameVal === "") {
+				alert("이름을 입력해주세요.");
+				$j("#name").focus();
+				
+				$j("#submitBtn").prop("disabled", false);
+				
 				return false;
 			}
 			
-			var nameVal = $j("#name").val();
-			var phoneVal = $j("#phone").val();
-			var phoneRegex = /^\d{3}-?\d{4}-?\d{4}$/;
-			
-			if (!phoneRegex.test(phoneVal)) {
-				alert("휴대폰번호는 '01012345678' 또는 '010-1234-5678'로 입력해주세요.");
+			if(phoneVal === undefined || phoneVal === null || phoneVal === "") {
+				alert("연락처를 입력해주세요.");
 				$j("#phone").focus();
+				
+				$j("#submitBtn").prop("disabled", false);
+				
+				return false;
+			}
+			
+			var parts = phoneVal.split("-");
+			if (parts.length === 1) {
+				parts[0] = phoneVal.substring(0,3);
+				parts[1] = phoneVal.substring(3,7);
+				parts[2] = phoneVal.substring(7);
+			}
+			if (!phoneRegex.test(phoneVal)) {
+				
+				var reasons = [];
+				
+				if (parts[0] !== "010") {
+					reasons.push("연락처는 '010'으로 시작해야합니다. (현재값: " + parts[0] + ")");
+				}
+				
+				if (!/^\d{4}$/.test(parts[1])) {
+					reasons.push("연락처의 중간자리는 4자리의 숫자로만 이루어져야 합니다.(현재값: " + parts[1] + ")")
+				}
+				if (!/^\d{4}$/.test(parts[2])) {
+					reasons.push("연락처의 끝자리는 4자리의 숫자로만 이루어져야 합니다.(현재값: " + parts[2] + ")")					
+				}
+				
+				alert("휴대폰번호는 '01012345678' 또는 '010-1234-5678'로 입력해주세요.\n 현재 입력값: " + phoneVal + "\n-" + reasons.join("\n-"));
+				$j("#phone").focus();
+				
+				$j("#submitBtn").prop("disabled", false);
+				
 				return false;
 			}
 			
@@ -50,14 +82,18 @@
 						location.href="/recruit/main.do"
 					} else {
 						alert(data.message);
+						$j("#submitBtn").prop("disabled", false);
 					}
 					
 					
 				},
 				error: function(jqXHR, textStatus, errorThrown) {
 			    	alert("실패");
-				}
+					$j("#submitBtn").prop("disabled", false);
+				}				
 			});
+			
+			
 		});
 	});
 	
